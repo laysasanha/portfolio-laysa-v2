@@ -1,0 +1,292 @@
+(function () {
+  "use strict";
+  var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
+  var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tool = "move";
+
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+
+  // Wait for React to hydrate before touching the DOM it owns.
+  function hydrated() {
+    var h = document.querySelector("main") || document.body;
+    for (var k in h) if (k.indexOf("__reactFiber") === 0) return true;
+    return false;
+  }
+  function whenReady(fn) {
+    var t0 = Date.now();
+    (function poll() { if (hydrated() || Date.now() - t0 > 6000) fn(); else setTimeout(poll, 80); })();
+  }
+
+  var link = el("link"); link.rel = "stylesheet"; link.href = BASE + "cover.css";
+  document.head.appendChild(link);
+
+  /* ---------- icons ---------- */
+  var ICON = {
+    move: '<path d="M3 2.5 19 10l-7 2-3 7z" fill="#5b4cf5" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>',
+    frame: '<path d="M11 1v20M1 11h20" stroke="#5b4cf5" stroke-width="1.6"/><path d="M11 1v20M1 11h20" stroke="#fff" stroke-width="4" opacity=".5" style="mix-blend-mode:overlay"/>',
+    pen: '<path d="M3 19l2.2-6.6L14 3.6l4.4 4.4-8.8 8.8z" fill="#fff" stroke="#0e0e0e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.6" cy="13.4" r="1.4" fill="#0e0e0e"/>',
+    text: '<path d="M8 3h6M8 19h6M11 3v16" stroke="#0e0e0e" stroke-width="1.8" stroke-linecap="round"/>',
+    comment: '<path d="M3 11a8 8 0 1 1 3.4 6.5L2 19l1.6-4A8 8 0 0 1 3 11z" fill="#5b4cf5" stroke="#fff" stroke-width="1.5"/><path d="M11 7.5v7M7.5 11h7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    hand: '<path d="M6 11V5.5a1.5 1.5 0 0 1 3 0V10V3.8a1.5 1.5 0 0 1 3 0V10V4.8a1.5 1.5 0 0 1 3 0V11V7.3a1.5 1.5 0 0 1 3 0V13c0 4-2.6 7-6.5 7-2.6 0-4-1-5.4-3L3.4 13a1.5 1.5 0 0 1 2.4-1.8z" fill="#fff" stroke="#0e0e0e" stroke-width="1.4" stroke-linejoin="round"/>'
+  };
+  var TBI = {
+    move: '<path d="M5 3l14 7-6 1.8L10 18z" fill="currentColor"/>',
+    frame: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18" stroke="currentColor" stroke-width="1.7" fill="none"/>',
+    pen: '<path d="M4 20l2-6 8-8 4 4-8 8zM14 6l4 4" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/>',
+    text: '<path d="M5 5h14M12 5v15" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/>',
+    comment: '<path d="M4 12a8 8 0 1 1 3 6.2L4 19.5l1-3.4A8 8 0 0 1 4 12z" stroke="currentColor" stroke-width="1.7" fill="none"/>',
+    hand: '<path d="M7 12V6a1.4 1.4 0 0 1 2.8 0v5V4.6a1.4 1.4 0 0 1 2.8 0V11V5.6a1.4 1.4 0 0 1 2.8 0V12V8.4a1.4 1.4 0 0 1 2.8 0V14c0 3.8-2.4 6.5-6 6.5-2.4 0-3.8-.9-5-2.8L4.3 14a1.4 1.4 0 0 1 2.3-1.6z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>'
+  };
+
+  /* ---------- custom cursor ---------- */
+  var cur, tag, mx = -100, my = -100, tx = -100, ty = -100;
+  function initCursor() {
+    if (!fine.matches || document.getElementById("cv-cursor")) return;
+    cur = el("div");
+    cur.id = "cv-cursor"; cur.setAttribute("aria-hidden", "true"); cur.dataset.tool = tool;
+    var svgs = "";
+    for (var k in ICON) svgs += '<svg data-t="' + k + '" viewBox="0 0 22 22" fill="none">' + ICON[k] + "</svg>";
+    cur.innerHTML = '<span class="cv-ico">' + svgs + '</span><span class="cv-tag">You</span>';
+    document.body.appendChild(cur);
+    tag = cur.querySelector(".cv-tag");
+    document.documentElement.classList.add("cv-cur");
+    var LINKS = "a,button,[role=button],input,select,textarea,label,summary,canvas,.cv-layers li";
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      mx = e.clientX; my = e.clientY;
+      if (tx < 0) { tx = mx; ty = my; }
+      cur.classList.add("on");
+      cur.classList.toggle("link", !!(e.target.closest && e.target.closest(LINKS)));
+    }, { passive: true });
+    document.addEventListener("mouseleave", function () { cur.classList.remove("on"); });
+    window.addEventListener("blur", function () { cur.classList.remove("on"); });
+    window.addEventListener("pointerdown", function () { cur.classList.add("down"); });
+    window.addEventListener("pointerup", function () { cur.classList.remove("down"); });
+    (function loop() {
+      var k = reduce ? 1 : 0.22;
+      tx += (mx - tx) * k; ty += (my - ty) * k;
+      cur.style.transform = "translate(" + mx + "px," + my + "px)";
+      tag.style.transform = "translate(" + (tx - mx + 16) + "px," + (ty - my + 20) + "px)";
+      requestAnimationFrame(loop);
+    })();
+  }
+  function setTool(t) {
+    tool = t;
+    if (cur) cur.dataset.tool = t;
+    document.querySelectorAll(".cv-tools button[data-tool]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tool === t)); });
+  }
+
+  /* ---------- cover ---------- */
+  var LAYERS = [
+    { n: "Home · Desktop", s: ".hero", i: "frame", type: "Frame" },
+    { n: "Laysa Santiago", s: ".hero .sel-box", t: ".hero h1", i: "pen", type: "Vetor" },
+    { n: "Tags", s: ".hero .hero-tags", t: ".hero-tags .mono", i: "text", type: "Texto" },
+    { n: "Statement", s: ".hero .hero-sub", t: ".hero-sub", i: "text", type: "Texto" },
+    { n: "Botão", s: ".hero .hero-cta .btn", t: ".hero-cta .btn", i: "btn", type: "Componente" },
+    { n: "Comentário: Laysa", s: ".hero .comment", i: "comment", type: "Comentário" },
+    { n: "Agora: Recrutador(a)", s: ".hero .cursor.other", i: "comment", type: "Cursor" },
+    { n: "pixel-hunt.fig", s: ".hero .maze", i: "img", type: "Protótipo" }
+  ];
+  var LI = {
+    frame: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+    pen: '<path d="M4 20c4-1 6-4 8-8s5-7 8-8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    text: '<path d="M6 5h12M12 5v14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    btn: '<path d="M12 3l9 9-9 9-9-9z" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+    comment: '<path d="M5 4h14v11H10l-5 4z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/>',
+    img: '<rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M4 16l5-4 4 3 3-2 4 3" stroke="currentColor" stroke-width="1.6" fill="none"/>'
+  };
+
+  function hex(c) {
+    var m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return c || "—";
+    var p = m[1].split(",").map(function (x) { return parseFloat(x); });
+    if (p.length > 3 && p[3] === 0) return "none";
+    return "#" + p.slice(0, 3).map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join("").toUpperCase();
+  }
+
+  function initCover() {
+    var hero = document.querySelector(".hero");
+    var box = hero && hero.querySelector(".sel-box");
+    if (!box || hero.dataset.cv) return;
+    hero.dataset.cv = "1";
+    var heroIn = hero.querySelector(".hero-in");
+    var h1 = box.querySelector("h1");
+    var tags = hero.querySelector(".hero-tags");
+    var sub = hero.querySelector(".hero-sub");
+    var cta = hero.querySelector(".hero-cta");
+    var wide = window.matchMedia("(min-width: 1180px)");
+    var built = [];
+    function add(parent, node, before) { before ? parent.insertBefore(node, before) : parent.appendChild(node); built.push(node); return node; }
+
+    // word space (the <br> is hidden on wide screens)
+    var br = h1.querySelector("br");
+    if (br) h1.insertBefore(el("span", "cv-sp", " "), br);
+    // lens: outline view of the name that follows the mouse
+    var lens = el("div", "cv-lens"); lens.setAttribute("aria-hidden", "true");
+    var clone = h1.cloneNode(true); clone.removeAttribute("id"); lens.appendChild(clone);
+    var ring = el("div", "cv-ring", "<i>contorno · vetor</i>");
+    add(box, lens); add(box, ring);
+    box.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse" || !hero.classList.contains("cv-on")) return;
+      var r = box.getBoundingClientRect();
+      box.style.setProperty("--x", (e.clientX - r.left) + "px");
+      box.style.setProperty("--y", (e.clientY - r.top) + "px");
+      lens.style.setProperty("--x", (e.clientX - r.left) + "px");
+      lens.style.setProperty("--y", (e.clientY - r.top) + "px");
+      box.classList.add("cv-hot");
+    });
+    box.addEventListener("pointerleave", function () { box.classList.remove("cv-hot"); });
+
+    // canvas chrome
+    var vr = add(hero, el("div", "cv-vruler")); vr.setAttribute("aria-hidden", "true");
+    var band = el("i", "band"); vr.appendChild(band);
+    var G = {};
+    ["l", "r", "t", "b"].forEach(function (k) { G[k] = add(hero, el("i", "cv-g " + (k === "l" || k === "r" ? "h" : "v"), "<b></b>")); G[k].setAttribute("aria-hidden", "true"); });
+    var hov = add(hero, el("div", "cv-hover", "<b></b>")); hov.setAttribute("aria-hidden", "true");
+
+    // panels
+    var lay = el("aside", "cv-panel cv-layers");
+    lay.setAttribute("aria-label", "Camadas da capa (decorativo)");
+    lay.innerHTML = '<div class="hd"><b>Camadas</b><span>Assets</span><small>Home</small></div><ul>' +
+      LAYERS.map(function (L, i) { return '<li data-i="' + i + '"' + (i === 1 ? ' class="on"' : "") + '><svg viewBox="0 0 24 24">' + LI[L.i] + "</svg>" + L.n + "</li>"; }).join("") + "</ul>";
+    var des = el("aside", "cv-panel cv-design");
+    des.setAttribute("aria-hidden", "true");
+    des.innerHTML = '<div class="hd"><b>Design</b><span>Protótipo</span><span>Inspecionar</span></div>' +
+      '<div class="sec"><div class="lbl"><span data-k="name"></span><em data-k="type"></em></div><div class="grid">' +
+      '<div class="f"><i>X</i><span data-k="x"></span></div><div class="f"><i>Y</i><span data-k="y"></span></div>' +
+      '<div class="f"><i>W</i><span data-k="w"></span></div><div class="f"><i>H</i><span data-k="h"></span></div></div></div>' +
+      '<div class="sec" data-k="textsec"><div class="lbl">Texto</div><div class="row"><span>Inter Tight</span><span data-k="wt" style="color:var(--muted)"></span></div><div class="grid">' +
+      '<div class="f"><i>Aa</i><span data-k="fs"></span></div><div class="f"><i>|A|</i><span data-k="ls"></span></div></div></div>' +
+      '<div class="sec"><div class="lbl">Preenchimento</div><div class="row"><span class="sw"><s data-k="sw"></s><span data-k="fill"></span></span><span style="color:var(--muted);font-size:12px">100%</span></div></div>';
+    add(heroIn, lay); add(heroIn, des);
+    var D = {}; des.querySelectorAll("[data-k]").forEach(function (n) { D[n.dataset.k] = n; });
+
+    // toolbar
+    var tb = el("div", "cv-tools"); tb.setAttribute("role", "toolbar"); tb.setAttribute("aria-label", "Ferramentas do cursor");
+    var TL = [["move", "Mover", "V"], ["frame", "Frame", "F"], ["pen", "Caneta", "P"], ["text", "Texto", "T"], ["comment", "Comentário", "C"], ["hand", "Mão", "H"]];
+    tb.innerHTML = TL.map(function (t) {
+      return '<button type="button" data-tool="' + t[0] + '" aria-pressed="' + (t[0] === tool) + '" title="' + t[1] + " (" + t[2] + ')" aria-label="' + t[1] + '"><svg viewBox="0 0 24 24">' + TBI[t[0]] + "</svg></button>";
+    }).join("") + '<span class="zoom">100%</span>';
+    add(heroIn, tb, cta.nextSibling);
+    tb.addEventListener("click", function (e) { var b = e.target.closest("button[data-tool]"); if (b) setTool(b.dataset.tool); });
+
+    // selection + design panel
+    var current = 1;
+    function rectIn(n) {
+      var H = hero.getBoundingClientRect(), r = n.getBoundingClientRect();
+      return { x: r.left - H.left, y: r.top - H.top, w: r.width, h: r.height };
+    }
+    function show(i, outline) {
+      var L = LAYERS[i], n = document.querySelector(L.s); if (!n) return;
+      var r = rectIn(n);
+      D.name.textContent = L.n; D.type.textContent = L.type;
+      D.x.textContent = Math.round(r.x); D.y.textContent = Math.round(r.y);
+      D.w.textContent = Math.round(r.w); D.h.textContent = Math.round(r.h);
+      var tn = L.t && document.querySelector(L.t);
+      D.textsec.style.display = tn ? "" : "none";
+      if (tn) {
+        var cs = getComputedStyle(tn), fs = parseFloat(cs.fontSize), ls = parseFloat(cs.letterSpacing) || 0;
+        D.fs.textContent = Math.round(fs);
+        D.ls.textContent = (Math.round(ls / fs * 1000) / 10) + "%";
+        D.wt.textContent = ({ 400: "Regular", 500: "Medium", 600: "Semibold", 700: "Bold" })[cs.fontWeight] || cs.fontWeight;
+      }
+      var fillN = tn || n, cs2 = getComputedStyle(fillN);
+      var c = tn ? cs2.color : (hex(cs2.backgroundColor) === "none" ? getComputedStyle(document.body).backgroundColor : cs2.backgroundColor);
+      D.sw.style.background = c; D.fill.textContent = hex(c);
+      lay.querySelectorAll("li").forEach(function (li) { li.classList.toggle("on", +li.dataset.i === i); });
+      if (outline && i !== 1 && i !== 0) {
+        hov.style.left = r.x + "px"; hov.style.top = r.y + "px"; hov.style.width = r.w + "px"; hov.style.height = r.h + "px";
+        hov.querySelector("b").textContent = L.n; hov.classList.add("on");
+      } else hov.classList.remove("on");
+    }
+    lay.addEventListener("mouseover", function (e) { var li = e.target.closest("li"); if (li) show(+li.dataset.i, true); });
+    lay.addEventListener("mouseleave", function () { show(current, false); });
+    lay.addEventListener("click", function (e) {
+      var li = e.target.closest("li"); if (!li) return;
+      current = +li.dataset.i;
+      var n = document.querySelector(LAYERS[current].s);
+      if (n && current > 4) n.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      show(current, false);
+    });
+    hero.addEventListener("mouseover", function (e) {
+      if (!wide.matches || e.target.closest(".cv-panel,.cv-tools")) return;
+      for (var i = LAYERS.length - 1; i >= 1; i--) {
+        if (e.target.closest(LAYERS[i].s)) { show(i, true); return; }
+      }
+      show(current, false);
+    });
+
+    // comment tool: drop a note
+    var notes = ["Gostei disso!", "Bora conversar?", "Que capa 👀", "Curti o checkout", "Oi, Laysa! 👋"];
+    hero.addEventListener("click", function (e) {
+      if (tool !== "comment" || e.target.closest("a,button,canvas,.cv-panel,.cv-tools")) return;
+      var H = hero.getBoundingClientRect();
+      var p = el("div", "cv-pin", '<span class="av">Y</span><span class="tx">' + notes[Math.floor(Math.random() * notes.length)] + "</span>");
+      p.setAttribute("aria-hidden", "true");
+      p.style.left = (e.clientX - H.left) + "px"; p.style.top = (e.clientY - H.top - 28) + "px";
+      hero.appendChild(p);
+      setTimeout(function () { p.classList.add("out"); setTimeout(function () { p.remove(); }, 600); }, 3200);
+    });
+
+    // layout
+    var sizeTag = box.querySelector(".size");
+    function layout() {
+      var on = wide.matches;
+      hero.classList.toggle("cv-on", on);
+      built.forEach(function (n) { if (n !== lens && n !== ring) n.style.display = on ? "" : "none"; });
+      if (!on) return;
+      tags.style.width = box.offsetWidth + "px";
+      var H = hero.getBoundingClientRect(), B = box.getBoundingClientRect(), S = sub.getBoundingClientRect();
+      var vw = document.documentElement.clientWidth;
+      var bx = B.left - H.left, by = B.top - H.top, midY = by + B.height / 2, midX = bx + B.width / 2;
+      function g(n, x, y, w, h, v) { n.style.left = x + "px"; n.style.top = y + "px"; n.style.width = (w == null ? "" : w + "px"); n.style.height = (h == null ? "" : h + "px"); n.firstChild.textContent = Math.round(v); }
+      g(G.l, 22, midY, bx - 22, null, bx);
+      g(G.r, B.right - H.left, midY, H.width - (B.right - H.left), null, vw - B.right);
+      var top0 = 22;
+      g(G.t, midX, top0, null, by - top0, by);
+      g(G.b, midX, B.bottom - H.top, null, S.top - B.bottom, S.top - B.bottom);
+      band.style.top = by + "px"; band.style.height = B.height + "px";
+      // ruler numbers
+      if (!vr.dataset.n || +vr.dataset.n !== Math.ceil(H.height / 100)) {
+        vr.querySelectorAll("span").forEach(function (s) { s.remove(); });
+        for (var y = 0; y < H.height; y += 100) { var s = el("span", null, String(y)); s.style.top = (y + 4) + "px"; vr.appendChild(s); }
+        vr.dataset.n = Math.ceil(H.height / 100);
+      }
+      var hl = document.querySelector(".topbar .ruler .hl");
+      if (hl) { hl.style.left = B.left + "px"; hl.style.width = B.width + "px"; }
+      if (sizeTag) sizeTag.textContent = "Inter Tight · " + Math.round(parseFloat(getComputedStyle(h1).fontSize)) + " / 90%";
+      // panels next to the statement
+      var subTop = S.top - heroIn.getBoundingClientRect().top;
+      lay.style.left = "0px"; lay.style.top = (subTop + 6) + "px";
+      des.style.right = "0px"; des.style.top = (subTop + 6) + "px";
+      show(current, false);
+    }
+    var raf;
+    function relayout() { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); }
+    window.addEventListener("resize", relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    if (window.ResizeObserver) new ResizeObserver(relayout).observe(box);
+    layout();
+    setTimeout(function () { layout(); hero.classList.add("cv-ready"); }, 120);
+  }
+
+  // keyboard shortcuts for tools
+  window.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || !document.querySelector(".cv-tools")) return;
+    var a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(a.tagName) || a.isContentEditable)) return;
+    var map = { v: "move", f: "frame", p: "pen", t: "text", c: "comment", h: "hand" };
+    var t = map[e.key.toLowerCase()]; if (t) setTool(t);
+  });
+
+  whenReady(function () {
+    initCursor();
+    initCover();
+    // client-side navigation re-renders the hero: re-init when needed
+    new MutationObserver(function () {
+      var h = document.querySelector(".hero");
+      if (h && !h.dataset.cv) initCover();
+    }).observe(document.body, { childList: true, subtree: true });
+    fine.addEventListener && fine.addEventListener("change", initCursor);
+  });
+})();
