@@ -210,7 +210,7 @@
     });
     hero.addEventListener("mouseover", function (e) {
       if (!wide.matches || e.target.closest(".cv-panel,.cv-tools")) return;
-      for (var i = LAYERS.length - 1; i >= 1; i--) {
+      for (var i = LAYERS.length - 2; i >= 1; i--) {
         if (e.target.closest(LAYERS[i].s)) { show(i, true); return; }
       }
       show(current, false);
@@ -264,6 +264,7 @@
     var raf;
     function relayout() { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); }
     window.addEventListener("resize", relayout);
+    window.addEventListener("scroll", function () { hov.classList.remove("on"); }, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     if (window.ResizeObserver) new ResizeObserver(relayout).observe(box);
     layout();
@@ -279,13 +280,22 @@
     var t = map[e.key.toLowerCase()]; if (t) setTool(t);
   });
 
+  function loadGame() {
+    if (!document.querySelector(".hero .maze")) return;
+    if (window.PixelHunt) return window.PixelHunt.init();
+    if (document.getElementById("ph-js")) return;
+    var sc = el("script"); sc.id = "ph-js"; sc.src = BASE + "game.js"; document.body.appendChild(sc);
+  }
   whenReady(function () {
     initCursor();
     initCover();
+    loadGame();
     // client-side navigation re-renders the hero: re-init when needed
     new MutationObserver(function () {
       var h = document.querySelector(".hero");
       if (h && !h.dataset.cv) initCover();
+      var m = document.querySelector(".hero .maze");
+      if (m && !m.dataset.ph) loadGame();
     }).observe(document.body, { childList: true, subtree: true });
     fine.addEventListener && fine.addEventListener("change", initCursor);
   });
