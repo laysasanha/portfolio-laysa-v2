@@ -94,7 +94,7 @@
     bar.appendChild(hud);
     var cv = el("canvas", "ph-canvas");
     cv.tabIndex = 0; cv.setAttribute("role", "img");
-    cv.setAttribute("aria-label", "Joguinho pixel-hunt: escolha o Teddy, o Bernardo ou o Frederyco, colete os pixels e fuja dos bugs. Clique e use as setas ou WASD; no celular, deslize o dedo. Espaço pausa.");
+    cv.setAttribute("aria-label", "Joguinho pixel-hunt: escolha o Teddy, o Bernardo ou o Frederyco, coma os biscoitos e fuja dos bugs. Clique e use as setas ou WASD; no celular, deslize o dedo. Espaço pausa.");
     maze.insertBefore(cv, oldCanvas);
     var pad = el("div", "ph-pad");
     pad.setAttribute("aria-hidden", "true");
@@ -145,7 +145,7 @@
     }
     function newGame() { level = 1; score = 0; lives = 3; newBest = false; loadMaze(); resetActors(); go("ready"); SFX.start(); updHud(); }
     function go(s) { state = s; stateT = 0;
-      setTip({ ready: "Prepare-se…", run: "Pegue os quadrados grandes para caçar os bugs.", paused: "Pausado. Espaço ou clique para voltar.",
+      setTip({ ready: "Prepare-se…", run: "Coma os biscoitos. Os ossões fazem os bugs fugirem!", paused: "Pausado. Espaço ou clique para voltar.",
         dying: "Um bug te pegou!", clear: "Layout aprovado! Próximo nível…", over: "Fim de jogo. Clique para tentar de novo.", idle: "Clique no jogo para começar." }[s] || "");
     }
 
@@ -185,7 +185,7 @@
         grid[p.y][p.x] = " "; pellets--;
         score += c === "o" ? 5 : 1;
         if (clock - lastWaka > 0.09) { SFX.waka(wakaFlip = !wakaFlip); lastWaka = clock; }
-        spark(p.x, p.y, c === "o" ? 10 : 3, LIME);
+        spark(p.x, p.y, c === "o" ? 12 : 3, c === "o" ? "#ffb648" : "#e9b46a");
         if (c === "o") {
           frightT = Math.max(2.5, 7 - (level - 1) * 0.8); combo = 0; SFX.power();
           bugs.forEach(function (b) { if (b.mode === "out") { b.fright = true; reverse(b); } else if (b.mode === "house" || b.mode === "leave") b.fright = true; });
@@ -194,7 +194,7 @@
         updHud();
       }
       if (bonus && p.x === bonus.x && p.y === bonus.y) {
-        score += 50; floatText(bonus.x, bonus.y, "+50", "#fff"); spark(bonus.x, bonus.y, 14, "#ff6a3d"); SFX.bonus(); bonus = null; updHud();
+        score += 50; floatText(bonus.x, bonus.y, "+50 🐾", "#fff"); spark(bonus.x, bonus.y, 14, "#ff6a3d"); SFX.bonus(); bonus = null; updHud();
       }
       if (pellets <= 0) { go("clear"); SFX.clear(); }
     }
@@ -325,23 +325,52 @@
       // door
       ctx.fillStyle = "#ff8ad8"; ctx.fillRect(C(DOOR.x) - tile * 0.45, R(DOOR.y) - 1.5, tile * 0.9, 3);
     }
+    // biscuit sprites (cached per tile size)
+    var bisc = {};
+    function bone(g, w, h, fill, edge, dots) {
+      var r = h * 0.42, x0 = -w / 2 + r, x1 = w / 2 - r;
+      g.beginPath();
+      g.arc(x0, -h / 2 + r * 0.95, r, 0, 6.29); g.arc(x0, h / 2 - r * 0.95, r, 0, 6.29);
+      g.arc(x1, -h / 2 + r * 0.95, r, 0, 6.29); g.arc(x1, h / 2 - r * 0.95, r, 0, 6.29);
+      g.rect(x0, -h * 0.26, x1 - x0, h * 0.52);
+      g.fillStyle = edge; g.fill();
+      g.save(); g.scale(0.84, 0.8);
+      g.beginPath();
+      g.arc(x0, -h / 2 + r * 0.95, r, 0, 6.29); g.arc(x0, h / 2 - r * 0.95, r, 0, 6.29);
+      g.arc(x1, -h / 2 + r * 0.95, r, 0, 6.29); g.arc(x1, h / 2 - r * 0.95, r, 0, 6.29);
+      g.rect(x0, -h * 0.26, x1 - x0, h * 0.52);
+      g.fillStyle = fill; g.fill(); g.restore();
+      if (dots) { g.fillStyle = edge; [[-0.22, -0.06], [0, 0.08], [0.22, -0.06]].forEach(function (d) { g.beginPath(); g.arc(d[0] * w, d[1] * h, Math.max(0.8, h * 0.07), 0, 6.29); g.fill(); }); }
+    }
+    function biscuit(kind) {
+      var key = kind + "@" + Math.round(tile);
+      if (bisc[key]) return bisc[key];
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), size = Math.ceil(tile * 1.4), cvs = document.createElement("canvas");
+      cvs.width = cvs.height = size * dpr; var g = cvs.getContext("2d"); g.scale(dpr, dpr); g.translate(size / 2, size / 2);
+      if (kind === "s") { g.rotate(-0.35); bone(g, tile * 0.5, tile * 0.24, "#e9b46a", "#9a5f24", false); }
+      else { g.rotate(-0.5); bone(g, tile * 1.0, tile * 0.46, "#f2c27a", "#8a5220", true); }
+      bisc[key] = { c: cvs, s: size }; return bisc[key];
+    }
     function drawPellets() {
+      var sm = biscuit("s"), bg = biscuit("b");
       for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
         var c = grid[y][x], cx = C(x), cy = R(y);
-        if (c === ".") { ctx.fillStyle = LIME; var s = Math.max(3, tile * 0.16); ctx.fillRect(cx - s / 2, cy - s / 2, s, s); }
+        if (c === ".") ctx.drawImage(sm.c, cx - sm.s / 2, cy - sm.s / 2, sm.s, sm.s);
         else if (c === "o") {
-          var e = tile * (0.3 + 0.05 * Math.sin(clock * 6)); ctx.strokeStyle = LIME; ctx.lineWidth = 1.5;
-          ctx.strokeRect(cx - e, cy - e, 2 * e, 2 * e); ctx.fillStyle = LIME;
-          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (k) { ctx.fillRect(cx + k[0] * e - 2, cy + k[1] * e - 2, 4, 4); });
+          var k = 1 + 0.1 * Math.sin(clock * 6 + x);
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(clock * 3 + y) * 0.15); ctx.scale(k, k);
+          ctx.shadowColor = "#ffb648"; ctx.shadowBlur = 16;
+          ctx.drawImage(bg.c, -bg.s / 2, -bg.s / 2, bg.s, bg.s); ctx.restore();
         }
       }
     }
     function drawBonus() {
       if (!bonus || (bonus.t < 2 && Math.floor(clock * 8) % 2)) return;
-      var cx = C(bonus.x), cy = R(bonus.y), s = tile * 0.42;
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4 + Math.sin(clock * 3) * 0.1);
-      ctx.shadowColor = "#ff6a3d"; ctx.shadowBlur = 14; ctx.fillStyle = "#ff6a3d";
-      var q = s * 0.48; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (k) { ctx.fillRect(k[0] * q * 0.55 - q / 2, k[1] * q * 0.55 - q / 2, q, q); });
+      var cx = C(bonus.x), cy = R(bonus.y), s = tile * 0.5;
+      ctx.save(); ctx.translate(cx, cy + Math.sin(clock * 4) * tile * 0.06); ctx.rotate(Math.sin(clock * 3) * 0.15);
+      ctx.shadowColor = "#ff6a3d"; ctx.shadowBlur = 16; ctx.fillStyle = "#ff6a3d";
+      ctx.beginPath(); ctx.ellipse(0, s * 0.25, s * 0.42, s * 0.34, 0, 0, 6.29); ctx.fill();
+      [[-0.5, -0.2], [-0.18, -0.52], [0.18, -0.52], [0.5, -0.2]].forEach(function (t) { ctx.beginPath(); ctx.ellipse(t[0] * s, t[1] * s, s * 0.15, s * 0.19, t[0] * 0.6, 0, 6.29); ctx.fill(); });
       ctx.restore();
     }
     function drawCursor(x, y, dir, scale, rot) {
