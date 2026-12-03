@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
+  var VER = "?v=3";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -18,7 +19,7 @@
     (function poll() { if (hydrated() || Date.now() - t0 > 6000) fn(); else setTimeout(poll, 80); })();
   }
 
-  var link = el("link"); link.rel = "stylesheet"; link.href = BASE + "cover.css";
+  var link = el("link"); link.rel = "stylesheet"; link.href = BASE + "cover.css" + VER;
   document.head.appendChild(link);
 
   /* ---------- icons ---------- */
@@ -284,7 +285,7 @@
     if (!document.querySelector(".hero .maze")) return;
     if (window.PixelHunt) return window.PixelHunt.init();
     if (document.getElementById("ph-js")) return;
-    var sc = el("script"); sc.id = "ph-js"; sc.src = BASE + "game.js"; document.body.appendChild(sc);
+    var sc = el("script"); sc.id = "ph-js"; sc.src = BASE + "game.js" + VER; document.body.appendChild(sc);
   }
   whenReady(function () {
     initCursor();
