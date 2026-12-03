@@ -39,6 +39,13 @@
     { name: "typo", color: "#3fd0ff", corner: [19, 12], delay: 6 },
     { name: "lag", color: "#ffb020", corner: [1, 12], delay: 10 }
   ];
+  var BASE = ((document.currentScript && document.currentScript.src) || "/portfolio-laysa-v2/cover/game.js").replace(/game\.js.*$/, "");
+  var DOGS = [
+    { id: "teddy", name: "Teddy", ring: "#ffffff", tag: "#5b4cf5" },
+    { id: "bernardo", name: "Bernardo", ring: "#ffd36b", tag: "#ff6a3d" },
+    { id: "frederyco", name: "Frederyco", ring: "#e58a3c", tag: "#18a058" }
+  ];
+  DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".webp"; });
   var LIME = "#c6f26b", SEL = "#5b4cf5", SEL2 = "#8b80f9";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -87,7 +94,7 @@
     bar.appendChild(hud);
     var cv = el("canvas", "ph-canvas");
     cv.tabIndex = 0; cv.setAttribute("role", "img");
-    cv.setAttribute("aria-label", "Joguinho pixel-hunt: guie o cursor, colete os pixels e fuja dos bugs. Clique e use as setas ou WASD; no celular, deslize o dedo. Espaço pausa.");
+    cv.setAttribute("aria-label", "Joguinho pixel-hunt: escolha o Teddy, o Bernardo ou o Frederyco, colete os pixels e fuja dos bugs. Clique e use as setas ou WASD; no celular, deslize o dedo. Espaço pausa.");
     maze.insertBefore(cv, oldCanvas);
     var pad = el("div", "ph-pad");
     pad.setAttribute("aria-hidden", "true");
@@ -104,6 +111,7 @@
     var grid, pellets, total, level = 1, score = 0, best = +store("ph-best") || 0, lives = 3;
     var player, bugs, state = "idle", stateT = 0, frightT = 0, combo = 0, modeT = 0, modeIdx = 0, clock = 0;
     var bonus = null, bonusDone = false, fx = [], shake = 0, wakaFlip = false, lastWaka = 0, newBest = false;
+    var dogIdx = Math.max(0, DOGS.map(function (d) { return d.id; }).indexOf(store("ph-dog")));
     var tile = 20, ox = 0, oy = 0, W = 0, H = 0;
     var MODES = [7, 20, 7, 20, 5, 20, 5, 1e9]; // scatter/chase alternation (seconds)
 
@@ -112,7 +120,7 @@
       elScore.textContent = score + " px";
       elLvl.textContent = "NÍVEL " + level;
       elBest.textContent = "REC " + Math.max(best, score);
-      var h = ""; for (var i = 0; i < 3; i++) h += '<i class="' + (i < lives ? "on" : "") + '"></i>';
+      var h = ""; for (var i = 0; i < 3; i++) h += '<img alt="" src="' + DOGS[dogIdx].img.src + '" class="' + (i < lives ? "on" : "") + '">';
       elLives.innerHTML = h;
       elMute.textContent = muted ? "🔇" : "🔊";
       elMute.setAttribute("aria-pressed", String(!muted));
@@ -344,20 +352,63 @@
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, s); ctx.lineTo(s * 0.28, s * 0.74); ctx.lineTo(s * 0.5, s * 1.05); ctx.lineTo(s * 0.64, s * 0.98); ctx.lineTo(s * 0.43, s * 0.68); ctx.lineTo(s * 0.78, s * 0.66); ctx.closePath();
       ctx.fillStyle = SEL; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
     }
+    function drawDog(d, x, y, r, dir, mouth, rot) {
+      var a = dir[0] || dir[1] ? Math.atan2(dir[1], dir[0]) : 0;
+      ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
+      ctx.shadowColor = d.tag; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      if (mouth > 0.02) { ctx.moveTo(0, 0); ctx.arc(0, 0, r + 2, a + mouth, a + Math.PI * 2 - mouth); ctx.closePath(); }
+      else ctx.arc(0, 0, r + 2, 0, 6.29);
+      ctx.fillStyle = d.ring; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.beginPath();
+      if (mouth > 0.02) { ctx.moveTo(0, 0); ctx.arc(0, 0, r, a + mouth, a + Math.PI * 2 - mouth); ctx.closePath(); }
+      else ctx.arc(0, 0, r, 0, 6.29);
+      ctx.clip();
+      if (dir[0] < 0) ctx.scale(-1, 1);
+      if (d.img.complete && d.img.naturalWidth) ctx.drawImage(d.img, -r, -r, r * 2, r * 2);
+      else { ctx.fillStyle = d.tag; ctx.fillRect(-r, -r, r * 2, r * 2); }
+      ctx.restore();
+    }
+    function tagLabel(text, x, y, color) {
+      ctx.font = "600 " + Math.max(9, tile * 0.46) + "px Inter, sans-serif";
+      var w = ctx.measureText(text).width + 10, h = Math.max(14, tile * 0.72);
+      ctx.fillStyle = color; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, [0, 6, 6, 6]); else ctx.rect(x, y, w, h);
+      ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(text, x + 5, y + h * 0.72);
+    }
     function drawPlayer() {
-      var p = pos(player), x = C(p[0]), y = R(p[1]);
+      var p = pos(player), x = C(p[0]), y = R(p[1]), d = DOGS[dogIdx], r = tile * 0.56;
+      var dir = (player.dir[0] || player.dir[1]) ? player.dir : (player.face || [1, 0]);
       if (state === "dying") {
         var k = Math.min(1, stateT / 1.2);
-        drawCursor(x, y, [1, 1], 1 - k, k * 12);
+        if (k < 1) drawDog(d, x, y, r * (1 - k), dir, 0, k * 10);
         return;
       }
-      var bounce = state === "run" && (player.dir[0] || player.dir[1]) ? Math.sin(player.mouth) * 0.06 : 0;
-      drawCursor(x, y, (player.dir[0] || player.dir[1]) ? player.dir : [1, 1], 1 + bounce);
-      ctx.font = "600 " + Math.max(9, tile * 0.48) + "px Inter, sans-serif";
-      var w = ctx.measureText("You").width + 10, h = Math.max(14, tile * 0.75);
-      ctx.fillStyle = SEL; ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x + 6, y + 6, w, h, [0, 6, 6, 6]); else ctx.rect(x + 6, y + 6, w, h);
-      ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText("You", x + 11, y + 6 + h * 0.72);
+      if (player.dir[0] || player.dir[1]) player.face = player.dir;
+      var moving = state === "run" && (player.dir[0] || player.dir[1]);
+      var mouth = moving ? Math.abs(Math.sin(player.mouth)) * 0.55 : 0.12;
+      drawDog(d, x, y, r, dir, mouth);
+      tagLabel(d.name, x + r * 0.6, y + r * 0.7, d.tag);
+    }
+    function selPos(i) { var sp = Math.min(W / 3.6, tile * 4.6); return { x: W / 2 + (i - 1) * sp, y: H / 2 + tile * 1.0, r: Math.min(tile * 1.45, sp * 0.33) }; }
+    function drawSelect() {
+      ctx.fillStyle = "rgba(14,14,14,.72)"; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+      ctx.font = '600 ' + Math.max(16, tile * 1.0) + 'px "Inter Tight", Inter, sans-serif';
+      ctx.fillText("Escolha seu doguinho", W / 2, H / 2 - tile * 2.3);
+      DOGS.forEach(function (d, i) {
+        var q = selPos(i), on = i === dogIdx, bob = on ? Math.sin(clock * 5) * tile * 0.08 : 0;
+        if (on) { ctx.strokeStyle = d.tag; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y + bob, q.r + 7, 0, 6.29); ctx.stroke(); }
+        ctx.globalAlpha = on ? 1 : 0.55;
+        drawDog(d, q.x, q.y + bob, q.r, [1, 0], on ? Math.abs(Math.sin(clock * 6)) * 0.4 : 0);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = on ? "#fff" : "#9a96b8";
+        ctx.font = "600 " + Math.max(11, tile * 0.6) + "px Inter, sans-serif";
+        ctx.fillText(d.name, q.x, q.y + q.r + tile * 0.95);
+      });
+      ctx.font = "500 " + Math.max(9, tile * 0.48) + 'px "JetBrains Mono", monospace'; ctx.fillStyle = "#c9c3fc";
+      ctx.fillText("← → ESCOLHE · CLIQUE OU ENTER PARA JOGAR", W / 2, H - tile * 0.8);
+      ctx.textAlign = "left";
     }
     function drawBug(b) {
       var p = pos(b), x = C(p[0]), y = R(p[1]);
@@ -411,11 +462,12 @@
       if (frightT > 0 && state === "run") {
         ctx.fillStyle = "rgba(122,168,255,.9)"; ctx.fillRect(ox, oy + ROWS * tile - 3, (frightT / Math.max(2.5, 7 - (level - 1) * 0.8)) * COLS * tile, 3);
       }
-      if (state === "idle") overlay("Colete todos os pixels do layout", "CLIQUE E USE AS SETAS · OU DESLIZE O DEDO");
+      if (state === "idle") drawSelect();
       else if (state === "ready") overlay(level > 1 ? "Nível " + level : "Pronto?", stateT < 0.6 ? "3" : stateT < 1.2 ? "2" : "1", 0.35);
       else if (state === "paused") overlay("Pausado", "ESPAÇO OU CLIQUE PARA CONTINUAR");
-      else if (state === "over") overlay(newBest ? "Novo recorde! ✦" : "Fim de jogo", score + " PX · NÍVEL " + level + " · CLIQUE PARA JOGAR DE NOVO");
-      else if (state === "clear" && stateT > 0.6) overlay("Layout aprovado! ✦", "+ NÍVEL " + (level + 1), 0.3);
+      else if (state === "over") overlay(newBest ? "Novo recorde! ✦" : DOGS[dogIdx].name + " fez " + score + " px", "NÍVEL " + level + " · CLIQUE PARA JOGAR · ← → TROCA DE DOG", 0.7);
+      if (state === "over") { var q0 = DOGS[dogIdx]; drawDog(q0, W / 2, H / 2 - tile * 2.6, tile * 1.1, [1, 0], Math.abs(Math.sin(clock * 6)) * 0.4); }
+      if (state === "clear" && stateT > 0.6) overlay("Layout aprovado! ✦", "+ NÍVEL " + (level + 1), 0.3);
     }
 
     /* ---------- loop ---------- */
@@ -436,6 +488,9 @@
       var a = document.activeElement;
       if (a && a !== cv && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
       if (!active()) return;
+      if ((state === "idle" || state === "over") && (e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "KeyA" || e.code === "KeyD")) {
+        e.preventDefault(); pickDog(dogIdx + (e.code === "ArrowLeft" || e.code === "KeyA" ? -1 : 1)); return;
+      }
       if (e.code in KEYS) { e.preventDefault(); steer(DIRS[KEYS[e.code]]); }
       else if (e.code === "Space" || e.code === "Enter" || e.code === "Escape") {
         e.preventDefault();
@@ -444,8 +499,13 @@
       }
     });
     var origin = null;
+    function pickDog(i) { dogIdx = (i + DOGS.length) % DOGS.length; store("ph-dog", DOGS[dogIdx].id); SFX.waka(true); updHud(); }
     cv.addEventListener("pointerdown", function (e) {
       cv.focus({ preventScroll: true }); origin = { x: e.clientX, y: e.clientY };
+      if (state === "idle") {
+        var rc = cv.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+        for (var i = 0; i < DOGS.length; i++) { var q = selPos(i); if (d2(mx, my, q.x, q.y) < (q.r + 10) * (q.r + 10)) { if (i !== dogIdx) { pickDog(i); return; } } }
+      }
       if (state === "idle" || state === "over") newGame(); else if (state === "paused") go("run");
     });
     cv.addEventListener("pointermove", function (e) {
