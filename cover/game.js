@@ -45,7 +45,7 @@
     { id: "bernardo", name: "Bernardo", ring: "#ffd36b", tag: "#ff6a3d" },
     { id: "frederyco", name: "Frederyco", ring: "#e58a3c", tag: "#18a058" }
   ];
-  DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".webp"; });
+  DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".svg?v=9"; });
   var LIME = "#c6f26b", SEL = "#5b4cf5", SEL2 = "#8b80f9";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
