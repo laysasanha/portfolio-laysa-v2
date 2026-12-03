@@ -146,3 +146,5 @@
 @media (max-width:560px){.ph-best,.ph-lvl,.maze-bar .dim{display:none}.ph-foot .mono{display:none}}
 html.cv-cur .ph-canvas{cursor:crosshair!important}
 html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
+.ph-hud,.maze-bar .frame-label{white-space:nowrap}
+@media (max-width:900px){.maze-bar .dim,.ph-best{display:none}}
