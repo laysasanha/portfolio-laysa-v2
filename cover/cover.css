@@ -23,13 +23,17 @@
 /* ===== Cover (home, wide screens) ===== */
 .hero.cv-on{--cv-red:#ee4466;overflow:hidden;padding-left:24px}
 .hero.cv-on .hero-in{max-width:1360px}
-.hero.cv-on h1{white-space:nowrap;font-size:clamp(88px,11.2vw,184px)}
+.hero.cv-on h1{white-space:nowrap;font-size:clamp(64px,7.6vw,132px)}
 .hero.cv-on h1 br{display:none}
 .cv-sp{display:none}.hero.cv-on .cv-sp{display:inline}
-.hero.cv-on .hero-tags{display:flex;justify-content:space-between;gap:24px;margin-top:118px;justify-self:center}
+.hero.cv-on .hero-tags{display:flex;justify-content:space-between;gap:24px;margin-top:64px;justify-self:center}
+.hero.cv-on .hero-tags .mono{font-size:11px}
 .hero.cv-on .hero-tags .mono:first-child:before{content:"◈  "}
-.hero.cv-on .sel-box .size{left:0;transform:none;bottom:-30px}
-.hero.cv-on .hero-sub{max-width:31ch;font-size:clamp(22px,2.2vw,32px);color:var(--ink);line-height:1.18;letter-spacing:-.025em;margin-top:84px}
+.hero.cv-on .sel-box .size{left:0;transform:none;bottom:-26px;font-size:10px;padding:2px 6px}
+.hero.cv-on .hero-sub{max-width:32ch;font-size:clamp(17px,1.45vw,21px);color:var(--ink-2);line-height:1.35;letter-spacing:-.01em;margin-top:64px}
+.hero.cv-on .hero-cta{margin-top:20px}
+.hero.cv-on .hero-cta .btn{font-size:14.5px;padding:10px 17px;border-radius:10px;margin-top:0}
+.hero.cv-on .hand-arrow{width:54px}
 .hero.cv-on .comment{left:auto!important;right:118px;top:14px!important;grid-template-columns:30px;padding:0;background:none;box-shadow:none;max-width:none;transition:all .2s}
 .hero.cv-on .comment>div{display:none}
 .hero.cv-on .comment .avatar{width:30px;height:30px;border-radius:50% 50% 50% 4px;box-shadow:0 0 0 3px #fff,0 6px 14px -4px rgba(0,0,0,.35);display:grid;place-items:center;position:relative}
@@ -55,7 +59,7 @@
 .cv-g.h:before{left:0}.cv-g.h:after{right:0}
 .cv-g.v:before,.cv-g.v:after{content:"";position:absolute;left:-5px;height:1px;width:11px;background:inherit}
 .cv-g.v:before{top:0}.cv-g.v:after{bottom:0}
-.cv-g b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--cv-red);color:#fff;font:500 11px/1 var(--mono);padding:4px 6px;border-radius:4px;white-space:nowrap}
+.cv-g b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--cv-red);color:#fff;font:500 10px/1 var(--mono);padding:3px 5px;border-radius:4px;white-space:nowrap}
 
 /* lens over the name */
 @property --r{syntax:"<length>";inherits:true;initial-value:0px}
@@ -104,16 +108,16 @@
 .cv-design [data-k="name"]{font:500 13px var(--sans)}
 
 /* toolbar */
-.cv-tools{display:flex;align-items:center;gap:4px;margin:44px auto 0;padding:6px;border-radius:14px;background:hsla(0,0%,100%,.86);border:1px solid hsla(0,0%,100%,.9);
+.cv-tools{display:flex;align-items:center;gap:2px;margin:26px auto 0;padding:4px;border-radius:12px;background:hsla(0,0%,100%,.86);border:1px solid hsla(0,0%,100%,.9);
   box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 40px -22px rgba(40,30,120,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.cv-tools button{all:unset;box-sizing:border-box;width:40px;height:38px;display:grid;place-items:center;border-radius:9px;color:var(--ink);position:relative}
-.cv-tools button svg{width:19px;height:19px}
+.cv-tools button{all:unset;box-sizing:border-box;width:32px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--ink);position:relative}
+.cv-tools button svg{width:15px;height:15px}
 .cv-tools button:hover{background:#f1f0ec}
 .cv-tools button[aria-pressed="true"]{background:var(--sel);color:#fff}
 .cv-tools button:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
 .cv-tools button kbd{position:absolute;right:3px;bottom:2px;font:9px var(--mono);opacity:.5}
-.cv-tools .zoom{font:500 12px var(--mono);color:var(--ink-2);padding:0 10px 0 12px;border-left:1px solid var(--line);margin-left:4px}
-.hero.cv-on .maze{margin-top:56px}
+.cv-tools .zoom{font:500 10.5px var(--mono);color:var(--ink-2);padding:0 8px 0 9px;border-left:1px solid var(--line);margin-left:4px}
+
 
 /* dropped comments */
 .cv-pin{position:absolute;z-index:7;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:cvpop .35s cubic-bezier(.3,1.5,.5,1)}

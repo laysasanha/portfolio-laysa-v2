@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=5";
+  var VER = "?v=6";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -234,6 +234,7 @@
     function layout() {
       var on = wide.matches;
       hero.classList.toggle("cv-on", on);
+      var mz = hero.querySelector(".maze"); if (mz) mz.style.marginTop = "";
       built.forEach(function (n) { if (n !== lens && n !== ring) n.style.display = on ? "" : "none"; });
       if (!on) return;
       tags.style.width = box.offsetWidth + "px";
@@ -257,9 +258,16 @@
       if (hl) { hl.style.left = B.left + "px"; hl.style.width = B.width + "px"; }
       if (sizeTag) sizeTag.textContent = "Inter Tight · " + Math.round(parseFloat(getComputedStyle(h1).fontSize)) + " / 90%";
       // panels next to the statement
-      var subTop = S.top - heroIn.getBoundingClientRect().top;
-      lay.style.left = "0px"; lay.style.top = (subTop + 6) + "px";
-      des.style.right = "0px"; des.style.top = (subTop + 6) + "px";
+      var pTop = B.bottom - heroIn.getBoundingClientRect().top + 44;
+      lay.style.left = "0px"; lay.style.top = pTop + "px";
+      des.style.right = "0px"; des.style.top = pTop + "px";
+      // keep the game below the panels
+      if (mz) {
+        var panelsBottom = Math.max(lay.offsetTop + lay.offsetHeight, des.offsetTop + des.offsetHeight);
+        var mt = parseFloat(getComputedStyle(mz).marginTop) || 0;
+        var need = panelsBottom + 48 - mz.offsetTop;
+        if (need > 0) mz.style.marginTop = (mt + need) + "px";
+      }
       show(current, false);
     }
     var raf;
