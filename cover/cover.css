@@ -21,13 +21,13 @@
 #cv-cursor.down .cv-ico{transform:scale(.72)}
 
 /* ===== Cover (home, wide screens) ===== */
-.hero.cv-on{--cv-red:#ee4466;overflow:hidden;padding-left:24px}
+.hero.cv-on{--cv-red:#ee4466;overflow:hidden}
 .hero.cv-on .hero-in{max-width:1360px}
 .hero.cv-on h1{white-space:nowrap;font-size:clamp(64px,7.6vw,132px)}
 .hero.cv-on h1 br{display:none}
 .cv-sp{display:none}.hero.cv-on .cv-sp{display:inline}
 .hero.cv-on .hero-tags{display:flex;justify-content:space-between;gap:24px;margin-top:64px;justify-self:center}
-.hero.cv-on .hero-tags .mono{font-size:11px}
+.hero.cv-on .hero-tags .mono{font-size:11px;white-space:nowrap}
 .hero.cv-on .hero-tags .mono:first-child:before{content:"◈  "}
 .hero.cv-on .sel-box .size{left:0;transform:none;bottom:-26px;font-size:10px;padding:2px 6px}
 .hero.cv-on .hero-sub{max-width:32ch;font-size:clamp(17px,1.45vw,21px);color:var(--ink-2);line-height:1.35;letter-spacing:-.01em;margin-top:64px}
@@ -152,3 +152,4 @@ html.cv-cur .ph-canvas{cursor:crosshair!important}
 html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
 .ph-hud,.maze-bar .frame-label{white-space:nowrap}
 @media (max-width:900px){.maze-bar .dim,.ph-best{display:none}}
+.hero.cv-on .hero-in>.frame-label{left:40px}
