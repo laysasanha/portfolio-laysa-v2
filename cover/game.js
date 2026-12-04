@@ -45,7 +45,7 @@
     { id: "bernardo", name: "Bernardo", ring: "#ffd36b", tag: "#ff6a3d", jaw: [37, 63, 68.5, 80] },
     { id: "frederyco", name: "Frederyco", ring: "#e58a3c", tag: "#18a058", jaw: [35, 65, 67.5, 83] }
   ];
-  DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".svg?v=9"; });
+  DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".svg?v=11"; });
   var LIME = "#c6f26b", SEL = "#5b4cf5", SEL2 = "#8b80f9";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -386,10 +386,8 @@
       var k = r / 50, j = d.jaw, drop = Math.max(0, Math.min(1, open || 0)) * 13; // in image units
       var tilt = dir[0] ? dir[0] * 0.12 : 0, squash = dir[1] ? 1 + dir[1] * 0.04 : 1;
       var ok = d.img.complete && d.img.naturalWidth;
+      k = r / 40;
       ctx.save(); ctx.translate(x, y); ctx.rotate((rot || 0) + tilt); ctx.scale(1, squash);
-      ctx.shadowColor = d.tag; ctx.shadowBlur = 12;
-      ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, 6.29); ctx.fillStyle = d.ring; ctx.fill(); ctx.shadowBlur = 0;
-      ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.clip();
       if (dir[0] < 0) ctx.scale(-1, 1);
       ctx.scale(k, k); ctx.translate(-50, -50);
       if (!ok) { ctx.fillStyle = d.tag; ctx.fillRect(0, 0, 100, 100); ctx.restore(); return; }
@@ -398,7 +396,9 @@
       // head without the jaw
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 100, 100);
       if (ctx.roundRect) ctx.roundRect(jx, jy, jw, jh, [0, 0, rad, rad]); else ctx.rect(jx, jy, jw, jh);
-      ctx.clip(drop > 0.3 ? "evenodd" : "nonzero"); ctx.drawImage(d.img, 0, 0, 100, 100); ctx.restore();
+      ctx.clip(drop > 0.3 ? "evenodd" : "nonzero");
+      ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.drawImage(d.img, 0, 0, 100, 100); ctx.restore();
       if (drop > 0.3) {
         // mouth inside
         ctx.fillStyle = "#3b1216"; ctx.beginPath(); ctx.ellipse(50, jy + drop * 0.5, jw * 0.44, drop * 0.5 + 2, 0, 0, 6.29); ctx.fill();
@@ -438,7 +438,7 @@
       ctx.fillText("Escolha seu doguinho", W / 2, H / 2 - tile * 2.3);
       DOGS.forEach(function (d, i) {
         var q = selPos(i), on = i === dogIdx, bob = on ? Math.sin(clock * 5) * tile * 0.08 : 0;
-        if (on) { ctx.strokeStyle = d.tag; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y + bob, q.r + 7, 0, 6.29); ctx.stroke(); }
+        if (on) { ctx.save(); ctx.fillStyle = d.tag; ctx.globalAlpha = 0.35; ctx.shadowColor = d.tag; ctx.shadowBlur = 18; ctx.beginPath(); ctx.ellipse(q.x, q.y + q.r * 1.3, q.r * 0.8, q.r * 0.14, 0, 0, 6.29); ctx.fill(); ctx.restore(); }
         ctx.globalAlpha = on ? 1 : 0.55;
         drawDog(d, q.x, q.y + bob, q.r, [0, 0], on ? Math.max(0, Math.sin(clock * 6)) * 0.9 : 0);
         ctx.globalAlpha = 1;

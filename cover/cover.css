@@ -133,8 +133,8 @@
 /* ===== pixel-hunt v2 ===== */
 .ph-hud{display:flex;align-items:center;gap:10px;font:500 11px var(--mono);color:var(--ink-2)}
 .ph-lives{display:flex;gap:3px}
-.ph-lives img{width:16px;height:16px;border-radius:50%;opacity:.2;filter:grayscale(1)}
-.ph-lives img.on{opacity:1;filter:none;box-shadow:0 0 0 1.5px #fff}
+.ph-lives img{width:18px;height:18px;opacity:.2;filter:grayscale(1)}
+.ph-lives img.on{opacity:1;filter:none}
 .ph-lvl,.ph-best{letter-spacing:.04em}
 .ph-mute{all:unset;cursor:pointer;font-size:13px;line-height:1;padding:2px 3px;border-radius:5px}
 .ph-mute:hover{background:hsla(0,0%,100%,.7)}
