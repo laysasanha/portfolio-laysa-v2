@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=11";
+  var VER = "?v=12";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -293,6 +293,45 @@
     var t = map[e.key.toLowerCase()]; if (t) setTool(t);
   });
 
+
+  /* ---------- sócio-torcedor: real screens from Figma ---------- */
+  var ST = [
+    { f: "home", t: "Tela inicial", d: "Jogo do dia, pendências e acesso rápido logo no topo" },
+    { f: "carteirinha", t: "Carteirinha digital", d: "QR Code de entrada no estádio a um toque" },
+    { f: "mensalidades", t: "Mensalidades", d: "Faturas em aberto e pagas, separadas por mês" },
+    { f: "pix", t: "Pagamento via Pix", d: "QR Code, copia e cola e o passo a passo" },
+    { f: "login", t: "Login", d: "Entrada com CPF/CNPJ e a marca do clube" }
+  ];
+  function initSocio() {
+    // case page gallery
+    var shots = document.querySelector("#telas .shots");
+    if (shots && /socio-torcedor/.test(location.pathname) && !shots.dataset.st) {
+      shots.dataset.st = "1";
+      shots.style.display = "none";
+      var h2 = document.querySelector("#telas h2"); if (h2) h2.textContent = "Telas do app";
+      var g = el("div", "st-gallery");
+      g.innerHTML = ST.map(function (s) {
+        return '<figure class="st-item"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">393 × 854</span></div>' +
+          '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp" alt="Tela ' + s.t + ' do app de sócio-torcedor"></div></div>' +
+          "<figcaption>" + s.d + "</figcaption></figure>";
+      }).join("");
+      shots.parentNode.insertBefore(g, shots.nextSibling);
+      var note = el("p", "st-note", "Telas do arquivo do Figma do app. Passe o mouse nas telas longas para rolar.");
+      g.parentNode.insertBefore(note, g.nextSibling);
+      g.querySelectorAll(".st-phone").forEach(function (ph) {
+        var img = ph.querySelector("img");
+        function measure() { var d = img.offsetHeight - ph.querySelector(".st-screen").offsetHeight; ph.style.setProperty("--shift", Math.max(0, d) + "px"); ph.classList.toggle("long", d > 8); }
+        if (img.complete) measure(); img.addEventListener("load", measure); window.addEventListener("resize", measure);
+      });
+    }
+    // home card preview
+    var l4 = document.querySelector("#case-socio-torcedor .layer.l4");
+    if (l4 && !l4.dataset.st) {
+      l4.dataset.st = "1";
+      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/home.webp"; l4.appendChild(im);
+    }
+  }
+
   function loadGame() {
     if (!document.querySelector(".hero .maze")) return;
     if (window.PixelHunt) return window.PixelHunt.init();
@@ -303,12 +342,15 @@
     initCursor();
     initCover();
     loadGame();
+    initSocio();
     // client-side navigation re-renders the hero: re-init when needed
     new MutationObserver(function () {
       var h = document.querySelector(".hero");
       if (h && !h.dataset.cv) initCover();
       var m = document.querySelector(".hero .maze");
       if (m && !m.dataset.ph) loadGame();
+      var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4");
+      if (sh) initSocio();
     }).observe(document.body, { childList: true, subtree: true });
     fine.addEventListener && fine.addEventListener("change", initCursor);
   });

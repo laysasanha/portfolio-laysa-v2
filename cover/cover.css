@@ -153,3 +153,22 @@ html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
 .ph-hud,.maze-bar .frame-label{white-space:nowrap}
 @media (max-width:900px){.maze-bar .dim,.ph-best{display:none}}
 .hero.cv-on .hero-in>.frame-label{left:40px}
+
+/* ===== sócio-torcedor screens ===== */
+.st-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:34px 22px}
+.st-item{margin:0}
+.st-item figcaption{font-size:14px;color:var(--ink-2);margin-top:12px;line-height:1.4;max-width:30ch}
+.st-phone{--shift:0px;position:relative;border-radius:34px;padding:7px;background:#0e0e0e;box-shadow:0 30px 50px -28px rgba(30,20,90,.55),inset 0 0 0 1.5px #3a3a3a;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.st-phone:before{content:"";position:absolute;left:50%;top:14px;width:30%;height:16px;transform:translateX(-50%);background:#0e0e0e;border-radius:12px;z-index:2}
+.st-screen{border-radius:27px;overflow:hidden;aspect-ratio:393/854;background:#f5f5f5}
+.st-screen img{display:block;width:100%;height:auto;transition:transform 3.2s cubic-bezier(.4,0,.2,1)}
+.st-item:hover .st-phone{transform:translateY(-6px);outline:1.5px solid var(--sel);outline-offset:4px}
+.st-item:hover .st-phone.long img{transform:translateY(calc(-1 * var(--shift)))}
+.st-phone.long:after{content:"↕ role";position:absolute;right:-6px;bottom:22px;font:500 10px var(--mono);background:var(--sel);color:#fff;padding:3px 6px;border-radius:4px;transition:opacity .3s}
+.st-item:hover .st-phone.long:after{opacity:0}
+.st-note{font-size:13px!important;color:var(--muted)!important;margin-top:18px!important;font-family:var(--mono)}
+@media (max-width:620px){.st-gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:10px}.st-item{flex:0 0 68%;scroll-snap-align:center}}
+@media (prefers-reduced-motion:reduce){.st-screen img{transition:none}}
+.layer.l4 .st-mini{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top}
+#case-socio-torcedor .layer.l4{padding:0}
+#case-socio-torcedor .layer.l4 .ui{display:none}
