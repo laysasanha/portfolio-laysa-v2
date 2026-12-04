@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=12";
+  var VER = "?v=13";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -294,41 +294,54 @@
   });
 
 
-  /* ---------- sócio-torcedor: real screens from Figma ---------- */
-  var ST = [
-    { f: "home", t: "Tela inicial", d: "Jogo do dia, pendências e acesso rápido logo no topo" },
-    { f: "carteirinha", t: "Carteirinha digital", d: "QR Code de entrada no estádio a um toque" },
-    { f: "mensalidades", t: "Mensalidades", d: "Faturas em aberto e pagas, separadas por mês" },
-    { f: "pix", t: "Pagamento via Pix", d: "QR Code, copia e cola e o passo a passo" },
-    { f: "login", t: "Login", d: "Entrada com CPF/CNPJ e a marca do clube" }
+  /* ---------- sócio-torcedor: redesign 2026 + previous version ---------- */
+  var ST_GROUPS = [
+    { id: "redesign", tag: "Redesign 2026", title: "O app novo", desc: "Topo escuro com o brilho da cor do clube, números grandes, atalhos de um toque e a lista do dia numa folha branca.", cls: "",
+      items: [
+        { f: "v2/boas-vindas", t: "Boas-vindas", d: "Marca do clube em destaque e entrada direta para quem já é sócio" },
+        { f: "v2/inicio", t: "Início", d: "Contagem para o jogo, dependentes em abas e atalhos de um toque" },
+        { f: "v2/carteirinha", t: "Carteirinha", d: "Cartão do sócio como num app de banco, com dados e QR de entrada" },
+        { f: "v2/mensalidades", t: "Mensalidades", d: "Próxima fatura em destaque e histórico agrupado por mês" },
+        { f: "v2/pix", t: "Pagamento via Pix", d: "QR, copia e cola e confirmação que libera a carteirinha na hora" }
+      ] },
+    { id: "temas", tag: "Modular", title: "Um app, vários clubes", desc: "As cores vêm de variáveis com um modo por clube. Trocar o modo muda a tela inteira sem redesenhar nada.", cls: "small",
+      items: [
+        { f: "v2/inicio", t: "Roxo", d: "Cavaleiros FC" },
+        { f: "v2/tema-azul", t: "Azul", d: "Maré FC" },
+        { f: "v2/tema-vermelho", t: "Vermelho", d: "Alvorada EC" },
+        { f: "v2/tema-verde", t: "Verde", d: "Verdão SC" }
+      ] },
+    { id: "antes", tag: "Antes", title: "A versão anterior", desc: "As telas que serviram de base para o redesign.", cls: "small muted",
+      items: [
+        { f: "home", t: "Tela inicial", d: "" }, { f: "carteirinha", t: "Carteirinha", d: "" }, { f: "mensalidades", t: "Mensalidades", d: "" }, { f: "pix", t: "Pix", d: "" }, { f: "login", t: "Login", d: "" }
+      ] }
   ];
   function initSocio() {
-    // case page gallery
     var shots = document.querySelector("#telas .shots");
     if (shots && /socio-torcedor/.test(location.pathname) && !shots.dataset.st) {
       shots.dataset.st = "1";
       shots.style.display = "none";
-      var h2 = document.querySelector("#telas h2"); if (h2) h2.textContent = "Telas do app";
-      var g = el("div", "st-gallery");
-      g.innerHTML = ST.map(function (s) {
-        return '<figure class="st-item"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">393 × 854</span></div>' +
-          '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp" alt="Tela ' + s.t + ' do app de sócio-torcedor"></div></div>' +
-          "<figcaption>" + s.d + "</figcaption></figure>";
-      }).join("");
-      shots.parentNode.insertBefore(g, shots.nextSibling);
-      var note = el("p", "st-note", "Telas do arquivo do Figma do app. Passe o mouse nas telas longas para rolar.");
-      g.parentNode.insertBefore(note, g.nextSibling);
-      g.querySelectorAll(".st-phone").forEach(function (ph) {
+      var h2 = document.querySelector("#telas h2"); if (h2) h2.textContent = "Do app antigo ao redesign 2026";
+      var wrap = el("div", "st-wrap");
+      wrap.innerHTML = ST_GROUPS.map(function (g) {
+        return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '"><div class="st-head"><span class="st-tag">' + g.tag + '</span><h3>' + g.title + "</h3><p>" + g.desc + '</p></div><div class="st-gallery">' +
+          g.items.map(function (s) {
+            return '<figure class="st-item"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">393 × 852</span></div>' +
+              '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp" alt="' + g.title + ": " + s.t + '"></div></div>' +
+              (s.d ? "<figcaption>" + s.d + "</figcaption>" : "") + "</figure>";
+          }).join("") + "</div></div>";
+      }).join("") + '<p class="st-note">Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.</p>';
+      shots.parentNode.insertBefore(wrap, shots.nextSibling);
+      wrap.querySelectorAll(".st-phone").forEach(function (ph) {
         var img = ph.querySelector("img");
         function measure() { var d = img.offsetHeight - ph.querySelector(".st-screen").offsetHeight; ph.style.setProperty("--shift", Math.max(0, d) + "px"); ph.classList.toggle("long", d > 8); }
         if (img.complete) measure(); img.addEventListener("load", measure); window.addEventListener("resize", measure);
       });
     }
-    // home card preview
     var l4 = document.querySelector("#case-socio-torcedor .layer.l4");
     if (l4 && !l4.dataset.st) {
       l4.dataset.st = "1";
-      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/home.webp"; l4.appendChild(im);
+      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/v2/inicio.webp"; l4.appendChild(im);
     }
   }
 

@@ -172,3 +172,15 @@ html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
 .layer.l4 .st-mini{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top}
 #case-socio-torcedor .layer.l4{padding:0}
 #case-socio-torcedor .layer.l4 .ui{display:none}
+
+.st-wrap{display:grid;gap:56px}
+.st-head{margin-bottom:22px;max-width:60ch}
+.st-head h3{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.03em;margin:8px 0 6px}
+.st-head p{font-size:15.5px!important;margin:0!important}
+.st-tag{display:inline-block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;background:var(--sel);color:#fff;padding:3px 8px;border-radius:5px}
+.st-group.muted .st-tag{background:var(--ink-2)}
+.st-group.small .st-gallery{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:24px 18px}
+.st-group.small .st-phone{border-radius:28px;padding:6px}.st-group.small .st-screen{border-radius:22px}
+.st-group.small .st-phone:before{height:12px;top:12px}
+.st-group.muted .st-phone{opacity:.85}
+.st-screen{aspect-ratio:393/852}
