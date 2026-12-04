@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=21";
+  var VER = "?v=23";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -364,12 +364,34 @@
         { f: "cofrinhos", t: "Cofrinhos", d: "Metas com barra de progresso" }
       ] }
   ];
+  var DS_GROUPS = [
+    { id: "fundamentos", tag: "Fundamentos", title: "A base de tudo", desc: "Tipografia Mulish com escala definida, paleta com estados de cada cor, ícones e ilustrações com regra de uso.", boards: [
+      { f: "tipografia", t: "Tipografia", d: "Pesos, escala de h1 a label e uso de cada estilo" },
+      { f: "cores", t: "Cores", d: "Primária, estados de hover e pressed, feedback e variações" },
+      { f: "icones", t: "Ícones", d: "Biblioteca única, bandeiras, bandeiras de cartão e classificação etária" },
+      { f: "ilustracoes", t: "Ilustrações", d: "Estilo único para estados vazios, erro 404 e onboarding" } ] },
+    { id: "componentes", tag: "Componentes", title: "Cada estado documentado", desc: "Rest, hover, active, inativo, foco e erro em todos os componentes, com medidas, anatomia e quando usar.", boards: [
+      { f: "botoes", t: "Botões", d: "8 tipos com 5 estados, botão com ícone e botão x link" },
+      { f: "inputs", t: "Inputs", d: "Texto, select, data, horário, upload e calendário" },
+      { f: "links", t: "Links", d: "Estados, ícone à direita ou à esquerda e acessibilidade" },
+      { f: "textarea", t: "TextArea", d: "Contador de caracteres e estado de erro" },
+      { f: "checkbox", t: "Checkbox", d: "Anatomia, medidas e quando usar no lugar do radio" },
+      { f: "radio", t: "Radio button", d: "Grupo, rótulo e mensagem de erro" },
+      { f: "tag", t: "Tag", d: "Tag de filtro, tag de status e variações de cor" } ] },
+    { id: "padroes", tag: "Padrões", title: "Componentes em contexto", desc: "Como as peças se juntam na tela: navegação, feedback, diálogos, carregamento e dados.", boards: [
+      { f: "breadcrumb", t: "Breadcrumb", d: "Anatomia, espaçamento de 16 px e versão mobile" },
+      { f: "notificacao", t: "Notificação", d: "Erro, alerta e informação, empilhadas por ordem" },
+      { f: "modal", t: "Modal", d: "Grande, média e pequena, e quando usar cada uma" },
+      { f: "carregamento", t: "Carregamento", d: "Tela cheia e botão em processamento" },
+      { f: "tabela", t: "Tabela", d: "Paginação web e mobile, legenda e estado vazio" } ] }
+  ];
   var CASES = {
+    "design-system": { groups: DS_GROUPS, base: "ds/", h2: "O sistema por dentro", note: "Role dentro de cada quadro para ver a documentação inteira. Feito sozinha no Figma: 16 seções, dos fundamentos aos padrões de tela.", home: "ds/home.webp" },
     "checkout": { groups: PP_GROUPS, base: "picpay/", h2: "As 16 telas do redesign", note: "Projeto pessoal e conceitual, sem relação oficial com o PicPay. Arquivo no Figma com os fluxos completos.", home: "picpay/inicio.webp", figma: "https://www.figma.com/design/epAFhhe9epKPZTxqcb6T27" },
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "socio/v2/inicio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "contas/v2/inicio.webp" }
   };
-  var IMGV = "?v=21";
+  var IMGV = "?v=23";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -378,6 +400,9 @@
     var wrap = el("div", "st-wrap");
     wrap.innerHTML = cfg.groups.map(function (g) {
       var head = '<div class="st-head"><span class="st-tag">' + g.tag + '</span><h3>' + g.title + "</h3><p>" + g.desc + "</p></div>";
+      if (g.boards) return '<div class="st-group" id="st-' + g.id + '">' + head + '<div class="st-boards">' + g.boards.map(function (s) {
+        return '<figure class="st-board"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">1156 px</span></div><div class="st-board-view" tabindex="0"><img loading="lazy" src="' + BASE + cfg.base + s.f + '.webp' + IMGV + '" alt="Design System: ' + s.t + '"></div>' + (s.d ? "<figcaption>" + s.d + "</figcaption>" : "") + "</figure>";
+      }).join("") + "</div></div>";
       if (g.image) return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '">' + head + '<figure class="st-states"><img loading="lazy" src="' + BASE + cfg.base + g.image + '.webp' + IMGV + '" alt="' + g.title + '"><figcaption><span><i style="background:#34D27A"></i>Entrada</span><span><i style="background:#FF5A5A"></i>Saída</span><span><i style="background:#F5A524"></i>Pendente</span><span><i style="background:#60A5FA"></i>Agendado</span></figcaption></figure></div>';
       return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '">' + head + '<div class="st-gallery">' +
         g.items.map(function (s) {
@@ -387,6 +412,7 @@
         }).join("") + "</div></div>";
     }).join("") + '<p class="st-note">' + cfg.note + "</p>";
     shots.parentNode.insertBefore(wrap, shots.nextSibling);
+    var rv = shots.closest(".reveal"); if (rv) rv.classList.add("in");
     if (cfg.figma) {
       var fb = function () { var x = el("a", "btn dark glow-btn st-figma"); x.href = cfg.figma; x.target = "_blank"; x.rel = "noopener"; x.innerHTML = 'Ver no Figma <span aria-hidden="true">↗</span>'; return x; };
       var chips = document.querySelector(".c-tag ~ .chips");
@@ -424,7 +450,7 @@
       if (h && !h.dataset.cv) initCover();
       var m = document.querySelector(".hero .maze");
       if (m && !m.dataset.ph) loadGame();
-      var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4, #case-sistema-de-contas .layer.l4, #case-checkout .layer.l4");
+      var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4, #case-sistema-de-contas .layer.l4, #case-checkout .layer.l4, #case-design-system .layer.l4");
       if (sh) initSocio();
     }).observe(document.body, { childList: true, subtree: true });
     fine.addEventListener && fine.addEventListener("change", initCursor);
