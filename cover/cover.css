@@ -184,3 +184,10 @@ html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
 .st-group.small .st-phone:before{height:12px;top:12px}
 .st-group.muted .st-phone{opacity:.85}
 .st-screen{aspect-ratio:393/852}
+/* match the screen corner to the exported frame radius (44 / 393) */
+.st-item{container-type:inline-size}
+.st-phone{border-radius:calc((100cqw - 14px) * 44 / 393 + 7px)}
+.st-screen{background:#0e0e0e;border-radius:calc((100cqw - 14px) * 44 / 393)}
+.st-group.small .st-phone{border-radius:calc((100cqw - 12px) * 44 / 393 + 6px)}
+.st-group.small .st-screen{border-radius:calc((100cqw - 12px) * 44 / 393)}
+.st-screen img{border-radius:inherit}
