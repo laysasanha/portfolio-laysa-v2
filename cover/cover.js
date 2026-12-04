@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=19";
+  var VER = "?v=20";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -337,11 +337,39 @@
     { id: "antes", tag: "Antes", title: "A versão anterior", desc: "As telas que serviram de base para o redesign.", cls: "small muted",
       items: [ { f: "v1/login", t: "Login", d: "" }, { f: "v1/inicio", t: "Aba principal", d: "" }, { f: "v1/saldo-agendado", t: "Saldo agendado", d: "" }, { f: "v1/saque", t: "Solicitar saque", d: "" }, { f: "v1/resumo", t: "Resumo", d: "" }, { f: "v1/pix", t: "Pix", d: "" }, { f: "v1/referencia", t: "Referência do valor", d: "" }, { f: "v1/usuarios", t: "Usuários", d: "" }, { f: "v1/menu", t: "Menu lateral", d: "" } ] }
   ];
+  var PP_GROUPS = [
+    { id: "dia", tag: "Redesign", title: "O dia a dia", desc: "Saldo fixo no topo, atalhos a um toque e só três abas. Cada tela responde uma pergunta.", cls: "",
+      items: [
+        { f: "inicio", t: "Início", d: "Saldo, atalhos de Pix, cartão e cofrinhos sem carrossel" },
+        { f: "cartao", t: "Cartão", d: "Fatura grande, limite explicado e ações do cartão juntas" },
+        { f: "extrato", t: "Extrato", d: "Filtros simples, valores à direita e entrada em verde" },
+        { f: "detalhe", t: "Detalhe da compra", d: "Abre por cima do extrato, com as ações no fim" },
+        { f: "notificacoes", t: "Notificações", d: "Tudo num lugar só, com ação direta no alerta de acesso" },
+        { f: "voce", t: "Você", d: "Dados, chaves Pix, limites e segurança em grupos" }
+      ] },
+    { id: "pix", tag: "Fluxo", title: "Enviar um Pix", desc: "Cinco passos com o próximo botão sempre no mesmo lugar e revisão antes de enviar.", cls: "",
+      items: [
+        { f: "pix-area", t: "Área Pix", d: "Busca e contatos recentes" },
+        { f: "pix-valor", t: "Valor", d: "Teclado grande e saldo disponível" },
+        { f: "pix-revisar", t: "Revisar", d: "Dados do destino e forma de pagamento" },
+        { f: "pix-senha", t: "Senha", d: "Confirmação com 4 dígitos" },
+        { f: "pix-enviado", t: "Pix enviado", d: "Comprovante para compartilhar ou salvar" }
+      ] },
+    { id: "dinheiro", tag: "Cartão e dinheiro guardado", title: "Fatura, limite e o resto", desc: "As telas que hoje ficam escondidas em menus, no mesmo sistema visual.", cls: "",
+      items: [
+        { f: "faturas", t: "Faturas", d: "Mês a mês, com cada compra e parcela" },
+        { f: "limite", t: "Ajustar limite", d: "Quanto usa, quanto sobra, antes de salvar" },
+        { f: "cartoes", t: "Meus cartões", d: "Físico, virtual e de outros bancos" },
+        { f: "assinaturas", t: "Assinaturas", d: "Total por mês e cartão de cada uma" },
+        { f: "cofrinhos", t: "Cofrinhos", d: "Metas com barra de progresso" }
+      ] }
+  ];
   var CASES = {
+    "checkout": { groups: PP_GROUPS, base: "picpay/", h2: "As 16 telas do redesign", note: "Projeto pessoal e conceitual, sem relação oficial com o PicPay. Arquivo no Figma com os fluxos completos.", home: "picpay/inicio.webp" },
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "socio/v2/inicio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "contas/v2/inicio.webp" }
   };
-  var IMGV = "?v=19";
+  var IMGV = "?v=20";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -390,7 +418,7 @@
       if (h && !h.dataset.cv) initCover();
       var m = document.querySelector(".hero .maze");
       if (m && !m.dataset.ph) loadGame();
-      var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4, #case-sistema-de-contas .layer.l4");
+      var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4, #case-sistema-de-contas .layer.l4, #case-checkout .layer.l4");
       if (sh) initSocio();
     }).observe(document.body, { childList: true, subtree: true });
     fine.addEventListener && fine.addEventListener("change", initCursor);

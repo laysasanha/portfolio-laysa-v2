@@ -200,3 +200,5 @@ html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
 .st-states figcaption span{display:flex;align-items:center;gap:10px}
 .st-states figcaption i{width:12px;height:12px;border-radius:50%;display:inline-block}
 @media (max-width:760px){.st-states{grid-template-columns:1fr}}
+#case-checkout .layer.l4{padding:0}
+#case-checkout .layer.l4 .ui{display:none}

@@ -513,6 +513,8 @@
     /* ---------- loop ---------- */
     var last = 0, raf = 0, visible = true;
     function frame(t) {
+      if (!cv.isConnected) { raf = 0; return; }
+      if (!W || !H || tile < 1) { raf = requestAnimationFrame(frame); return; }
       var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
       if (state !== "paused" && state !== "idle" && state !== "over") update(dt); else clock += dt;
       draw();
