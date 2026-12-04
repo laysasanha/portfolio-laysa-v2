@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=16";
+  var VER = "?v=17";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -299,10 +299,11 @@
     { id: "redesign", tag: "Redesign 2026", title: "O app novo", desc: "Topo escuro com o brilho da cor do clube, números grandes, atalhos de um toque e as notícias do clube numa folha branca.", cls: "",
       items: [
         { f: "v2/boas-vindas", t: "Boas-vindas", d: "Marca do clube em destaque e entrada direta para quem já é sócio" },
-        { f: "v2/inicio", t: "Início", d: "Contagem para o jogo, atalhos de um toque e notícias do clube" },
-        { f: "v2/carteirinha", t: "Carteirinha", d: "Cartão do sócio como num app de banco, com dados e QR de entrada" },
-        { f: "v2/mensalidades", t: "Mensalidades", d: "Próxima fatura em destaque e histórico agrupado por mês" },
-        { f: "v2/pix", t: "Pagamento via Pix", d: "QR, copia e cola e confirmação que libera a carteirinha na hora" }
+        { f: "v2/login", t: "Login", d: "CPF ou CNPJ, Face ID, recuperar senha e criar conta" },
+        { f: "v2/inicio", t: "Início", d: "Jogo do dia, pendências, acesso rápido em carrossel e notícias do clube" },
+        { f: "v2/carteirinha", t: "Carteirinha", d: "Cartão do sócio com CPF, plano, setor, fileira, cadeira e QR de entrada" },
+        { f: "v2/mensalidades", t: "Mensalidades", d: "Próxima fatura, em aberto/pagas, filtros e ID de cada fatura" },
+        { f: "v2/pix", t: "Pagamento via Pix", d: "QR, copia e cola, prazo, passo a passo e liberação na hora" }
       ] },
     { id: "temas", tag: "Modular", title: "Um app, vários clubes", desc: "As cores vêm de variáveis com um modo por clube. Trocar o modo muda a tela inteira sem redesenhar nada.", cls: "small",
       items: [
@@ -327,7 +328,7 @@
         return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '"><div class="st-head"><span class="st-tag">' + g.tag + '</span><h3>' + g.title + "</h3><p>" + g.desc + '</p></div><div class="st-gallery">' +
           g.items.map(function (s) {
             return '<figure class="st-item"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">393 × 852</span></div>' +
-              '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp?v=15" alt="' + g.title + ": " + s.t + '"></div></div>' +
+              '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp?v=17" alt="' + g.title + ": " + s.t + '"></div></div>' +
               (s.d ? "<figcaption>" + s.d + "</figcaption>" : "") + "</figure>";
           }).join("") + "</div></div>";
       }).join("") + '<p class="st-note">Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.</p>';
@@ -341,7 +342,7 @@
     var l4 = document.querySelector("#case-socio-torcedor .layer.l4");
     if (l4 && !l4.dataset.st) {
       l4.dataset.st = "1";
-      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/v2/inicio.webp?v=15"; l4.appendChild(im);
+      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/v2/inicio.webp?v=17"; l4.appendChild(im);
     }
   }
 
