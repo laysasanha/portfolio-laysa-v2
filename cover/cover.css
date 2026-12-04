@@ -169,7 +169,7 @@ html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
 .st-note{font-size:13px!important;color:var(--muted)!important;margin-top:18px!important;font-family:var(--mono)}
 @media (max-width:620px){.st-gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:10px}.st-item{flex:0 0 68%;scroll-snap-align:center}}
 @media (prefers-reduced-motion:reduce){.st-screen img{transition:none}}
-.layer.l4 .st-mini{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top}
+.layer.l4 .st-mini{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 #case-socio-torcedor .layer.l4{padding:0}
 #case-socio-torcedor .layer.l4 .ui{display:none}
 

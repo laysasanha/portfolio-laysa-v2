@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=24";
+  var VER = "?v=25";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -386,12 +386,12 @@
       { f: "tabela", t: "Tabela", d: "Paginação web e mobile, legenda e estado vazio" } ] }
   ];
   var CASES = {
-    "design-system": { groups: DS_GROUPS, base: "ds/", h2: "O sistema por dentro", note: "Role dentro de cada quadro para ver a documentação inteira. Feito sozinha no Figma: 16 seções, dos fundamentos aos padrões de tela.", home: "ds/home.webp" },
-    "checkout": { groups: PP_GROUPS, base: "picpay/", h2: "As 16 telas do redesign", note: "Projeto pessoal e conceitual, sem relação oficial com o PicPay. Arquivo no Figma com os fluxos completos.", home: "picpay/inicio.webp", figma: "https://www.figma.com/design/epAFhhe9epKPZTxqcb6T27" },
-    "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "socio/v2/inicio.webp" },
-    "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "contas/v2/inicio.webp" }
+    "design-system": { groups: DS_GROUPS, base: "ds/", h2: "O sistema por dentro", note: "Role dentro de cada quadro para ver a documentação inteira. Feito sozinha no Figma: 16 seções, dos fundamentos aos padrões de tela.", home: "covers/ds.webp" },
+    "checkout": { groups: PP_GROUPS, base: "picpay/", h2: "As 16 telas do redesign", note: "Projeto pessoal e conceitual, sem relação oficial com o PicPay. Arquivo no Figma com os fluxos completos.", home: "covers/picpay.webp", figma: "https://www.figma.com/design/epAFhhe9epKPZTxqcb6T27" },
+    "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
+    "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=24";
+  var IMGV = "?v=25";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
