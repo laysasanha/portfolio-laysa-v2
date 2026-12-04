@@ -202,3 +202,5 @@ html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
 @media (max-width:760px){.st-states{grid-template-columns:1fr}}
 #case-checkout .layer.l4{padding:0}
 #case-checkout .layer.l4 .ui{display:none}
+.st-figma{display:inline-flex!important;align-items:center;gap:8px;margin-top:20px;width:fit-content}
+.st-note .st-figma{display:flex!important;margin-top:14px;font-family:inherit}

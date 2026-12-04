@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=20";
+  var VER = "?v=21";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -365,11 +365,11 @@
       ] }
   ];
   var CASES = {
-    "checkout": { groups: PP_GROUPS, base: "picpay/", h2: "As 16 telas do redesign", note: "Projeto pessoal e conceitual, sem relação oficial com o PicPay. Arquivo no Figma com os fluxos completos.", home: "picpay/inicio.webp" },
+    "checkout": { groups: PP_GROUPS, base: "picpay/", h2: "As 16 telas do redesign", note: "Projeto pessoal e conceitual, sem relação oficial com o PicPay. Arquivo no Figma com os fluxos completos.", home: "picpay/inicio.webp", figma: "https://www.figma.com/design/epAFhhe9epKPZTxqcb6T27" },
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "socio/v2/inicio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "contas/v2/inicio.webp" }
   };
-  var IMGV = "?v=20";
+  var IMGV = "?v=21";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -387,6 +387,12 @@
         }).join("") + "</div></div>";
     }).join("") + '<p class="st-note">' + cfg.note + "</p>";
     shots.parentNode.insertBefore(wrap, shots.nextSibling);
+    if (cfg.figma) {
+      var fb = function () { var x = el("a", "btn dark glow-btn st-figma"); x.href = cfg.figma; x.target = "_blank"; x.rel = "noopener"; x.innerHTML = 'Ver no Figma <span aria-hidden="true">↗</span>'; return x; };
+      var chips = document.querySelector(".c-tag ~ .chips");
+      if (chips && !document.querySelector(".st-figma-hero")) { var h = fb(); h.classList.add("st-figma-hero"); chips.parentNode.insertBefore(h, chips.nextSibling); }
+      if (h2) h2.parentNode.insertBefore(fb(), h2.nextSibling);
+    }
     wrap.querySelectorAll(".st-phone").forEach(function (ph) {
       var img = ph.querySelector("img");
       function measure() { var d = img.offsetHeight - ph.querySelector(".st-screen").offsetHeight; ph.style.setProperty("--shift", Math.max(0, d) + "px"); ph.classList.toggle("long", d > 8); }
