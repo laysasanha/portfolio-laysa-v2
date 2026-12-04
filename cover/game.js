@@ -41,9 +41,9 @@
   ];
   var BASE = ((document.currentScript && document.currentScript.src) || "/portfolio-laysa-v2/cover/game.js").replace(/game\.js.*$/, "");
   var DOGS = [
-    { id: "teddy", name: "Teddy", ring: "#ffffff", tag: "#5b4cf5" },
-    { id: "bernardo", name: "Bernardo", ring: "#ffd36b", tag: "#ff6a3d" },
-    { id: "frederyco", name: "Frederyco", ring: "#e58a3c", tag: "#18a058" }
+    { id: "teddy", name: "Teddy", ring: "#ffffff", tag: "#5b4cf5", jaw: [39, 61, 78.5, 87] },
+    { id: "bernardo", name: "Bernardo", ring: "#ffd36b", tag: "#ff6a3d", jaw: [37, 63, 68.5, 80] },
+    { id: "frederyco", name: "Frederyco", ring: "#e58a3c", tag: "#18a058", jaw: [35, 65, 67.5, 83] }
   ];
   DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".svg?v=9"; });
   var LIME = "#c6f26b", SEL = "#5b4cf5", SEL2 = "#8b80f9";
@@ -182,7 +182,7 @@
       if (!walk(p.x + p.dir[0], p.y + p.dir[1])) p.dir = [0, 0];
       var c = grid[p.y][p.x];
       if (c === "." || c === "o") {
-        grid[p.y][p.x] = " "; pellets--;
+        grid[p.y][p.x] = " "; pellets--; p.bite = c === "o" ? 1.4 : 1;
         score += c === "o" ? 5 : 1;
         if (clock - lastWaka > 0.09) { SFX.waka(wakaFlip = !wakaFlip); lastWaka = clock; }
         spark(p.x, p.y, c === "o" ? 12 : 3, c === "o" ? "#ffb648" : "#e9b46a");
@@ -270,7 +270,7 @@
       if (state === "clear" && stateT > 1.8) { level++; loadMaze(); resetActors(); go("ready"); updHud(); }
       if (state !== "run") return;
 
-      player.mouth += dt * 10;
+      player.mouth += dt * 11; if (player.bite) player.bite = Math.max(0, player.bite - dt * 5);
       if (frightT > 0) { frightT -= dt; if (frightT <= 0) { bugs.forEach(function (b) { b.fright = false; }); combo = 0; } }
       else { modeT += dt; if (modeT > MODES[modeIdx]) { modeT = 0; modeIdx++; bugs.forEach(function (b) { if (b.mode === "out" && !b.fright) reverse(b); }); } }
       if (bonus) { bonus.t -= dt; if (bonus.t <= 0) bonus = null; }
@@ -381,21 +381,32 @@
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, s); ctx.lineTo(s * 0.28, s * 0.74); ctx.lineTo(s * 0.5, s * 1.05); ctx.lineTo(s * 0.64, s * 0.98); ctx.lineTo(s * 0.43, s * 0.68); ctx.lineTo(s * 0.78, s * 0.66); ctx.closePath();
       ctx.fillStyle = SEL; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
     }
-    function drawDog(d, x, y, r, dir, mouth, rot) {
-      var a = dir[0] || dir[1] ? Math.atan2(dir[1], dir[0]) : 0;
-      ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
+    // open: 0..1 — the jaw drops and shows the inside of the mouth
+    function drawDog(d, x, y, r, dir, open, rot) {
+      var k = r / 50, j = d.jaw, drop = Math.max(0, Math.min(1, open || 0)) * 13; // in image units
+      var tilt = dir[0] ? dir[0] * 0.12 : 0, squash = dir[1] ? 1 + dir[1] * 0.04 : 1;
+      var ok = d.img.complete && d.img.naturalWidth;
+      ctx.save(); ctx.translate(x, y); ctx.rotate((rot || 0) + tilt); ctx.scale(1, squash);
       ctx.shadowColor = d.tag; ctx.shadowBlur = 12;
-      ctx.beginPath();
-      if (mouth > 0.02) { ctx.moveTo(0, 0); ctx.arc(0, 0, r + 2, a + mouth, a + Math.PI * 2 - mouth); ctx.closePath(); }
-      else ctx.arc(0, 0, r + 2, 0, 6.29);
-      ctx.fillStyle = d.ring; ctx.fill(); ctx.shadowBlur = 0;
-      ctx.beginPath();
-      if (mouth > 0.02) { ctx.moveTo(0, 0); ctx.arc(0, 0, r, a + mouth, a + Math.PI * 2 - mouth); ctx.closePath(); }
-      else ctx.arc(0, 0, r, 0, 6.29);
-      ctx.clip();
+      ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, 6.29); ctx.fillStyle = d.ring; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.clip();
       if (dir[0] < 0) ctx.scale(-1, 1);
-      if (d.img.complete && d.img.naturalWidth) ctx.drawImage(d.img, -r, -r, r * 2, r * 2);
-      else { ctx.fillStyle = d.tag; ctx.fillRect(-r, -r, r * 2, r * 2); }
+      ctx.scale(k, k); ctx.translate(-50, -50);
+      if (!ok) { ctx.fillStyle = d.tag; ctx.fillRect(0, 0, 100, 100); ctx.restore(); return; }
+      var jx = j[0], jw = j[1] - j[0], jy = j[2], jh = j[3] - j[2], rad = 5;
+      function jawPath(dy) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(jx, jy + dy, jw, jh, [0, 0, rad, rad]); else ctx.rect(jx, jy + dy, jw, jh); }
+      // head without the jaw
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 100, 100);
+      if (ctx.roundRect) ctx.roundRect(jx, jy, jw, jh, [0, 0, rad, rad]); else ctx.rect(jx, jy, jw, jh);
+      ctx.clip(drop > 0.3 ? "evenodd" : "nonzero"); ctx.drawImage(d.img, 0, 0, 100, 100); ctx.restore();
+      if (drop > 0.3) {
+        // mouth inside
+        ctx.fillStyle = "#3b1216"; ctx.beginPath(); ctx.ellipse(50, jy + drop * 0.5, jw * 0.44, drop * 0.5 + 2, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#ff7a99"; ctx.beginPath(); ctx.ellipse(50, jy + drop * 0.75, jw * 0.26, Math.max(1, drop * 0.28), 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#fff"; [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.moveTo(50 + s * jw * 0.3, jy); ctx.lineTo(50 + s * jw * 0.22, jy + 3); ctx.lineTo(50 + s * jw * 0.14, jy); ctx.fill(); });
+        // lower jaw, dropped
+        ctx.save(); jawPath(drop); ctx.clip(); ctx.drawImage(d.img, 0, drop, 100, 100); ctx.restore();
+      }
       ctx.restore();
     }
     function tagLabel(text, x, y, color) {
@@ -406,7 +417,7 @@
       ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(text, x + 5, y + h * 0.72);
     }
     function drawPlayer() {
-      var p = pos(player), x = C(p[0]), y = R(p[1]), d = DOGS[dogIdx], r = tile * 0.56;
+      var p = pos(player), x = C(p[0]), y = R(p[1]), d = DOGS[dogIdx], r = tile * 0.64;
       var dir = (player.dir[0] || player.dir[1]) ? player.dir : (player.face || [1, 0]);
       if (state === "dying") {
         var k = Math.min(1, stateT / 1.2);
@@ -415,8 +426,8 @@
       }
       if (player.dir[0] || player.dir[1]) player.face = player.dir;
       var moving = state === "run" && (player.dir[0] || player.dir[1]);
-      var mouth = moving ? Math.abs(Math.sin(player.mouth)) * 0.55 : 0.12;
-      drawDog(d, x, y, r, dir, mouth);
+      var chomp = moving ? Math.max(0, Math.sin(player.mouth)) * 0.45 : 0;
+      drawDog(d, x, y, r, dir, Math.max(chomp, player.bite || 0));
       tagLabel(d.name, x + r * 0.6, y + r * 0.7, d.tag);
     }
     function selPos(i) { var sp = Math.min(W / 3.6, tile * 4.6); return { x: W / 2 + (i - 1) * sp, y: H / 2 + tile * 1.0, r: Math.min(tile * 1.45, sp * 0.33) }; }
@@ -429,7 +440,7 @@
         var q = selPos(i), on = i === dogIdx, bob = on ? Math.sin(clock * 5) * tile * 0.08 : 0;
         if (on) { ctx.strokeStyle = d.tag; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y + bob, q.r + 7, 0, 6.29); ctx.stroke(); }
         ctx.globalAlpha = on ? 1 : 0.55;
-        drawDog(d, q.x, q.y + bob, q.r, [1, 0], on ? Math.abs(Math.sin(clock * 6)) * 0.4 : 0);
+        drawDog(d, q.x, q.y + bob, q.r, [0, 0], on ? Math.max(0, Math.sin(clock * 6)) * 0.9 : 0);
         ctx.globalAlpha = 1;
         ctx.fillStyle = on ? "#fff" : "#9a96b8";
         ctx.font = "600 " + Math.max(11, tile * 0.6) + "px Inter, sans-serif";
@@ -495,7 +506,7 @@
       else if (state === "ready") overlay(level > 1 ? "Nível " + level : "Pronto?", stateT < 0.6 ? "3" : stateT < 1.2 ? "2" : "1", 0.35);
       else if (state === "paused") overlay("Pausado", "ESPAÇO OU CLIQUE PARA CONTINUAR");
       else if (state === "over") overlay(newBest ? "Novo recorde! ✦" : DOGS[dogIdx].name + " fez " + score + " px", "NÍVEL " + level + " · CLIQUE PARA JOGAR · ← → TROCA DE DOG", 0.7);
-      if (state === "over") { var q0 = DOGS[dogIdx]; drawDog(q0, W / 2, H / 2 - tile * 2.6, tile * 1.1, [1, 0], Math.abs(Math.sin(clock * 6)) * 0.4); }
+      if (state === "over") { var q0 = DOGS[dogIdx]; drawDog(q0, W / 2, H / 2 - tile * 2.6, tile * 1.1, [0, 0], Math.max(0, Math.sin(clock * 6)) * 0.9); }
       if (state === "clear" && stateT > 0.6) overlay("Layout aprovado! ✦", "+ NÍVEL " + (level + 1), 0.3);
     }
 
