@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=15";
+  var VER = "?v=16";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -327,7 +327,7 @@
         return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '"><div class="st-head"><span class="st-tag">' + g.tag + '</span><h3>' + g.title + "</h3><p>" + g.desc + '</p></div><div class="st-gallery">' +
           g.items.map(function (s) {
             return '<figure class="st-item"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">393 × 852</span></div>' +
-              '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp" alt="' + g.title + ": " + s.t + '"></div></div>' +
+              '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp?v=15" alt="' + g.title + ": " + s.t + '"></div></div>' +
               (s.d ? "<figcaption>" + s.d + "</figcaption>" : "") + "</figure>";
           }).join("") + "</div></div>";
       }).join("") + '<p class="st-note">Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.</p>';
