@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=17";
+  var VER = "?v=18";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -317,32 +317,59 @@
         { f: "home", t: "Tela inicial", d: "" }, { f: "carteirinha", t: "Carteirinha", d: "" }, { f: "mensalidades", t: "Mensalidades", d: "" }, { f: "pix", t: "Pix", d: "" }, { f: "login", t: "Login", d: "" }
       ] }
   ];
-  function initSocio() {
+  var CT_GROUPS = [
+    { id: "redesign", tag: "Redesign 2026", title: "O app novo", desc: "Fundo escuro, saldo em destaque com brilho da cor da marca, saque a um toque e cada movimentação com ícone, cor e texto próprios.", cls: "",
+      items: [
+        { f: "v2/login", t: "Login", d: "CPF ou documento, senha, recuperar acesso e abrir conta" },
+        { f: "v2/inicio", t: "Início", d: "Saldo total, disponível, agendado, a receber e o extrato do dia" },
+        { f: "v2/ocultos", t: "Valores ocultos", d: "Um toque no olho esconde todos os valores da tela" },
+        { f: "v2/saque", t: "Solicitar saque", d: "Valor, atalhos, limite diário e saldo agendado com juros" },
+        { f: "v2/transferencia", t: "Para onde enviar", d: "Pix ou conta bancária, com contas salvas" },
+        { f: "v2/resumo", t: "Resumo do saque", d: "Valor final, juros, favorecido e prazo antes de confirmar" },
+        { f: "v2/sucesso", t: "Sucesso", d: "Protocolo, prazo e comprovante para compartilhar" },
+        { f: "v2/detalhe", t: "Detalhe da movimentação", d: "Linha do tempo, conta de destino e comprovante" },
+        { f: "v2/usuarios", t: "Usuários", d: "Quem tem acesso e com qual permissão" },
+        { f: "v2/perfil", t: "Perfil e empresas", d: "Troca de empresa, referências passadas e sair" }
+      ] },
+    { id: "estados", tag: "Linguagem visual", title: "Um estado, uma cor, um ícone", desc: "Entrada, saída, pendente e agendado nunca dependem só da cor: cada estado tem ícone e texto próprios.", cls: "states", image: "v2/estados" },
+    { id: "temas", tag: "Modular", title: "Uma conta, várias marcas", desc: "As cores vêm de variáveis com um modo por marca. Trocar o modo muda o app inteiro.", cls: "small",
+      items: [ { f: "v2/inicio", t: "Laranja", d: "Padrão" }, { f: "v2/tema-azul", t: "Azul", d: "" }, { f: "v2/tema-roxo", t: "Roxo", d: "" }, { f: "v2/tema-verde", t: "Verde", d: "" } ] },
+    { id: "antes", tag: "Antes", title: "A versão anterior", desc: "As telas que serviram de base para o redesign.", cls: "small muted",
+      items: [ { f: "v1/login", t: "Login", d: "" }, { f: "v1/inicio", t: "Aba principal", d: "" }, { f: "v1/saldo-agendado", t: "Saldo agendado", d: "" }, { f: "v1/saque", t: "Solicitar saque", d: "" }, { f: "v1/resumo", t: "Resumo", d: "" }, { f: "v1/pix", t: "Pix", d: "" }, { f: "v1/referencia", t: "Referência do valor", d: "" }, { f: "v1/usuarios", t: "Usuários", d: "" }, { f: "v1/menu", t: "Menu lateral", d: "" } ] }
+  ];
+  var CASES = {
+    "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "socio/v2/inicio.webp" },
+    "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "contas/v2/inicio.webp" }
+  };
+  var IMGV = "?v=18";
+  function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
-    if (shots && /socio-torcedor/.test(location.pathname) && !shots.dataset.st) {
-      shots.dataset.st = "1";
-      shots.style.display = "none";
-      var h2 = document.querySelector("#telas h2"); if (h2) h2.textContent = "Do app antigo ao redesign 2026";
-      var wrap = el("div", "st-wrap");
-      wrap.innerHTML = ST_GROUPS.map(function (g) {
-        return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '"><div class="st-head"><span class="st-tag">' + g.tag + '</span><h3>' + g.title + "</h3><p>" + g.desc + '</p></div><div class="st-gallery">' +
-          g.items.map(function (s) {
-            return '<figure class="st-item"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">393 × 852</span></div>' +
-              '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + "socio/" + s.f + '.webp?v=17" alt="' + g.title + ": " + s.t + '"></div></div>' +
-              (s.d ? "<figcaption>" + s.d + "</figcaption>" : "") + "</figure>";
-          }).join("") + "</div></div>";
-      }).join("") + '<p class="st-note">Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.</p>';
-      shots.parentNode.insertBefore(wrap, shots.nextSibling);
-      wrap.querySelectorAll(".st-phone").forEach(function (ph) {
-        var img = ph.querySelector("img");
-        function measure() { var d = img.offsetHeight - ph.querySelector(".st-screen").offsetHeight; ph.style.setProperty("--shift", Math.max(0, d) + "px"); ph.classList.toggle("long", d > 8); }
-        if (img.complete) measure(); img.addEventListener("load", measure); window.addEventListener("resize", measure);
-      });
-    }
-    var l4 = document.querySelector("#case-socio-torcedor .layer.l4");
-    if (l4 && !l4.dataset.st) {
-      l4.dataset.st = "1";
-      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/v2/inicio.webp?v=17"; l4.appendChild(im);
+    if (!shots || shots.dataset.st) return;
+    shots.dataset.st = "1"; shots.style.display = "none";
+    var h2 = document.querySelector("#telas h2"); if (h2) h2.textContent = cfg.h2;
+    var wrap = el("div", "st-wrap");
+    wrap.innerHTML = cfg.groups.map(function (g) {
+      var head = '<div class="st-head"><span class="st-tag">' + g.tag + '</span><h3>' + g.title + "</h3><p>" + g.desc + "</p></div>";
+      if (g.image) return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '">' + head + '<figure class="st-states"><img loading="lazy" src="' + BASE + cfg.base + g.image + '.webp' + IMGV + '" alt="' + g.title + '"><figcaption><span><i style="background:#34D27A"></i>Entrada</span><span><i style="background:#FF5A5A"></i>Saída</span><span><i style="background:#F5A524"></i>Pendente</span><span><i style="background:#60A5FA"></i>Agendado</span></figcaption></figure></div>';
+      return '<div class="st-group ' + g.cls + '" id="st-' + g.id + '">' + head + '<div class="st-gallery">' +
+        g.items.map(function (s) {
+          return '<figure class="st-item"><div class="frame-label"><span><b>▣</b> ' + s.t + '</span><span class="dim">393 × 852</span></div>' +
+            '<div class="st-phone"><div class="st-screen"><img loading="lazy" src="' + BASE + cfg.base + s.f + '.webp' + IMGV + '" alt="' + g.title + ": " + s.t + '"></div></div>' +
+            (s.d ? "<figcaption>" + s.d + "</figcaption>" : "") + "</figure>";
+        }).join("") + "</div></div>";
+    }).join("") + '<p class="st-note">' + cfg.note + "</p>";
+    shots.parentNode.insertBefore(wrap, shots.nextSibling);
+    wrap.querySelectorAll(".st-phone").forEach(function (ph) {
+      var img = ph.querySelector("img");
+      function measure() { var d = img.offsetHeight - ph.querySelector(".st-screen").offsetHeight; ph.style.setProperty("--shift", Math.max(0, d) + "px"); ph.classList.toggle("long", d > 8); }
+      if (img.complete) measure(); img.addEventListener("load", measure); window.addEventListener("resize", measure);
+    });
+  }
+  function initSocio() {
+    for (var k in CASES) {
+      if (location.pathname.indexOf("/cases/" + k) !== -1) buildGallery(CASES[k]);
+      var l4 = document.querySelector("#case-" + k + " .layer.l4");
+      if (l4 && !l4.dataset.st) { l4.dataset.st = "1"; var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + CASES[k].home + IMGV; l4.appendChild(im); }
     }
   }
 
@@ -363,7 +390,7 @@
       if (h && !h.dataset.cv) initCover();
       var m = document.querySelector(".hero .maze");
       if (m && !m.dataset.ph) loadGame();
-      var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4");
+      var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4, #case-sistema-de-contas .layer.l4");
       if (sh) initSocio();
     }).observe(document.body, { childList: true, subtree: true });
     fine.addEventListener && fine.addEventListener("change", initCursor);
