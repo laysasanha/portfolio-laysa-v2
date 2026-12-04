@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=14";
+  var VER = "?v=15";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -296,10 +296,10 @@
 
   /* ---------- sócio-torcedor: redesign 2026 + previous version ---------- */
   var ST_GROUPS = [
-    { id: "redesign", tag: "Redesign 2026", title: "O app novo", desc: "Topo escuro com o brilho da cor do clube, números grandes, atalhos de um toque e a lista do dia numa folha branca.", cls: "",
+    { id: "redesign", tag: "Redesign 2026", title: "O app novo", desc: "Topo escuro com o brilho da cor do clube, números grandes, atalhos de um toque e as notícias do clube numa folha branca.", cls: "",
       items: [
         { f: "v2/boas-vindas", t: "Boas-vindas", d: "Marca do clube em destaque e entrada direta para quem já é sócio" },
-        { f: "v2/inicio", t: "Início", d: "Contagem para o jogo, dependentes em abas e atalhos de um toque" },
+        { f: "v2/inicio", t: "Início", d: "Contagem para o jogo, atalhos de um toque e notícias do clube" },
         { f: "v2/carteirinha", t: "Carteirinha", d: "Cartão do sócio como num app de banco, com dados e QR de entrada" },
         { f: "v2/mensalidades", t: "Mensalidades", d: "Próxima fatura em destaque e histórico agrupado por mês" },
         { f: "v2/pix", t: "Pagamento via Pix", d: "QR, copia e cola e confirmação que libera a carteirinha na hora" }
@@ -341,7 +341,7 @@
     var l4 = document.querySelector("#case-socio-torcedor .layer.l4");
     if (l4 && !l4.dataset.st) {
       l4.dataset.st = "1";
-      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/v2/inicio.webp"; l4.appendChild(im);
+      var im = el("img", "st-mini"); im.alt = ""; im.src = BASE + "socio/v2/inicio.webp?v=15"; l4.appendChild(im);
     }
   }
 
