@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=28";
+  var VER = "?v=29";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -391,7 +391,7 @@
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=28";
+  var IMGV = "?v=29";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -441,8 +441,19 @@
     if (d.textContent !== t) d.textContent = t;
   }
   window.addEventListener("resize", frameLabel);
+  function mobileBar() {
+    if (document.querySelector(".m-cta")) return;
+    var root = BASE.replace(/cover\/$/, "");
+    var bar = el("nav", "m-cta"); bar.setAttribute("aria-label", "Contato rápido");
+    bar.innerHTML = '<a class="m-mail" href="mailto:laysatb@gmail.com?subject=' + encodeURIComponent("Oportunidade de Product Designer") + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Enviar e-mail</a>' +
+      '<a class="m-cv" href="' + root + 'cv/CV_Laysa_Santiago.pdf" download="CV_Laysa_Santiago.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Baixar CV</a>';
+    document.body.appendChild(bar);
+    var ct = document.getElementById("contato");
+    if (ct && "IntersectionObserver" in window) new IntersectionObserver(function (es) { bar.classList.toggle("hide", es[0].isIntersecting); }, { threshold: 0.25 }).observe(ct);
+  }
   function initSocio() {
     frameLabel();
+    mobileBar();
     for (var k in CASES) {
       if (location.pathname.indexOf("/cases/" + k) !== -1) buildGallery(CASES[k]);
       var l4 = document.querySelector("#case-" + k + " .layer.l4");
