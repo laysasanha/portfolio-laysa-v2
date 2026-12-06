@@ -241,3 +241,4 @@ html:has(.ph-canvas:hover) #cv-cursor{opacity:0!important}
   .m-cv{background:#fff;color:var(--ink);border:1px solid var(--line)}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+@media (max-width:640px){.hero .comment{display:none!important}}
