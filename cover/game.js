@@ -41,12 +41,12 @@
   ];
   var BASE = ((document.currentScript && document.currentScript.src) || "/portfolio-laysa-v2/cover/game.js").replace(/game\.js.*$/, "");
   var DOGS = [
-    { id: "teddy", name: "Teddy", ring: "#ffffff", tag: "#5b4cf5", jaw: [39, 61, 78.5, 87] },
+    { id: "teddy", name: "Teddy", ring: "#ffffff", tag: "#db2f74", jaw: [39, 61, 78.5, 87] },
     { id: "bernardo", name: "Bernardo", ring: "#ffd36b", tag: "#ff6a3d", jaw: [37, 63, 68.5, 80] },
     { id: "frederyco", name: "Frederyco", ring: "#e58a3c", tag: "#18a058", jaw: [35, 65, 67.5, 83] }
   ];
   DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".svg?v=11"; });
-  var LIME = "#c6f26b", SEL = "#5b4cf5", SEL2 = "#8b80f9";
+  var LIME = "#c6f26b", SEL = "#db2f74", SEL2 = "#f07aa8";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -446,7 +446,7 @@
         ctx.font = "600 " + Math.max(11, tile * 0.6) + "px Inter, sans-serif";
         ctx.fillText(d.name, q.x, q.y + q.r + tile * 0.95);
       });
-      ctx.font = "500 " + Math.max(9, tile * 0.48) + 'px "JetBrains Mono", monospace'; ctx.fillStyle = "#c9c3fc";
+      ctx.font = "500 " + Math.max(9, tile * 0.48) + 'px "JetBrains Mono", monospace'; ctx.fillStyle = "#f9c3d8";
       ctx.fillText("← → ESCOLHE · CLIQUE OU ENTER PARA JOGAR", W / 2, H - tile * 0.8);
       ctx.textAlign = "left";
     }
@@ -485,7 +485,7 @@
       ctx.fillStyle = "rgba(14,14,14," + (dim == null ? 0.62 : dim) + ")"; ctx.fillRect(0, 0, W, H);
       ctx.textAlign = "center"; ctx.fillStyle = "#fff";
       ctx.font = '600 ' + Math.max(18, tile * 1.15) + 'px "Inter Tight", Inter, sans-serif'; ctx.fillText(title, W / 2, H / 2 - 4);
-      if (sub) { ctx.font = "500 " + Math.max(10, tile * 0.55) + 'px "JetBrains Mono", monospace'; ctx.fillStyle = "#c9c3fc"; ctx.fillText(sub, W / 2, H / 2 + tile * 1.1); }
+      if (sub) { ctx.font = "500 " + Math.max(10, tile * 0.55) + 'px "JetBrains Mono", monospace'; ctx.fillStyle = "#f9c3d8"; ctx.fillText(sub, W / 2, H / 2 + tile * 1.1); }
       ctx.textAlign = "left";
     }
     function draw() {

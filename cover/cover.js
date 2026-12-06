@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=25";
+  var VER = "?v=26";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -24,11 +24,11 @@
 
   /* ---------- icons ---------- */
   var ICON = {
-    move: '<path d="M3 2.5 19 10l-7 2-3 7z" fill="#5b4cf5" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>',
-    frame: '<path d="M11 1v20M1 11h20" stroke="#5b4cf5" stroke-width="1.6"/><path d="M11 1v20M1 11h20" stroke="#fff" stroke-width="4" opacity=".5" style="mix-blend-mode:overlay"/>',
+    move: '<path d="M3 2.5 19 10l-7 2-3 7z" fill="#db2f74" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>',
+    frame: '<path d="M11 1v20M1 11h20" stroke="#db2f74" stroke-width="1.6"/><path d="M11 1v20M1 11h20" stroke="#fff" stroke-width="4" opacity=".5" style="mix-blend-mode:overlay"/>',
     pen: '<path d="M3 19l2.2-6.6L14 3.6l4.4 4.4-8.8 8.8z" fill="#fff" stroke="#0e0e0e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.6" cy="13.4" r="1.4" fill="#0e0e0e"/>',
     text: '<path d="M8 3h6M8 19h6M11 3v16" stroke="#0e0e0e" stroke-width="1.8" stroke-linecap="round"/>',
-    comment: '<path d="M3 11a8 8 0 1 1 3.4 6.5L2 19l1.6-4A8 8 0 0 1 3 11z" fill="#5b4cf5" stroke="#fff" stroke-width="1.5"/><path d="M11 7.5v7M7.5 11h7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    comment: '<path d="M3 11a8 8 0 1 1 3.4 6.5L2 19l1.6-4A8 8 0 0 1 3 11z" fill="#db2f74" stroke="#fff" stroke-width="1.5"/><path d="M11 7.5v7M7.5 11h7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
     hand: '<path d="M6 11V5.5a1.5 1.5 0 0 1 3 0V10V3.8a1.5 1.5 0 0 1 3 0V10V4.8a1.5 1.5 0 0 1 3 0V11V7.3a1.5 1.5 0 0 1 3 0V13c0 4-2.6 7-6.5 7-2.6 0-4-1-5.4-3L3.4 13a1.5 1.5 0 0 1 2.4-1.8z" fill="#fff" stroke="#0e0e0e" stroke-width="1.4" stroke-linejoin="round"/>'
   };
   var TBI = {
@@ -391,7 +391,7 @@
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=25";
+  var IMGV = "?v=26";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
