@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=27";
+  var VER = "?v=28";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -388,10 +388,10 @@
   var CASES = {
     "design-system": { groups: DS_GROUPS, base: "ds/", h2: "O sistema por dentro", note: "Role dentro de cada quadro para ver a documentação inteira. Feito sozinha no Figma: 16 seções, dos fundamentos aos padrões de tela.", home: "covers/ds.webp" },
     "checkout": { groups: PP_GROUPS, base: "picpay/", h2: "As 16 telas do redesign", note: "Projeto pessoal e conceitual, sem relação oficial com o PicPay. Arquivo no Figma com os fluxos completos.", home: "covers/picpay.webp", figma: "https://www.figma.com/design/epAFhhe9epKPZTxqcb6T27" },
-    "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
-    "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
+    "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
+    "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=27";
+  var IMGV = "?v=28";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -413,6 +413,15 @@
     }).join("") + '<p class="st-note">' + cfg.note + "</p>";
     shots.parentNode.insertBefore(wrap, shots.nextSibling);
     var rv = shots.closest(".reveal"); if (rv) rv.classList.add("in");
+    wrap.querySelectorAll(".st-gallery").forEach(function (g) { var h = el("p", "st-swipe mono"); h.textContent = "Deslize para ver mais →"; g.parentNode.insertBefore(h, g.nextSibling); });
+    wrap.querySelectorAll(".st-board").forEach(function (f) {
+      var bt = el("button", "st-board-more"); bt.type = "button"; bt.textContent = "Ver inteiro ↓";
+      bt.addEventListener("click", function () { var o = f.classList.toggle("open"); bt.textContent = o ? "Recolher ↑" : "Ver inteiro ↓"; if (!o) f.scrollIntoView({ block: "start", behavior: "smooth" }); });
+      f.querySelector(".st-board-view").after(bt);
+      var bim = f.querySelector("img"), fit = function () { var v = f.querySelector(".st-board-view"); f.classList.toggle("short", bim.offsetHeight > 0 && bim.offsetHeight + 24 < 420); };
+      if (bim.complete) fit(); else bim.addEventListener("load", fit); window.addEventListener("resize", fit);
+    });
+    wrap.addEventListener("click", function (e) { var ph = e.target.closest(".st-phone.long"); if (ph && matchMedia("(hover:none)").matches) ph.classList.toggle("play"); });
     if (cfg.figma) {
       var fb = function () { var x = el("a", "btn dark glow-btn st-figma"); x.href = cfg.figma; x.target = "_blank"; x.rel = "noopener"; x.innerHTML = 'Ver no Figma <span aria-hidden="true">↗</span>'; return x; };
       var chips = document.querySelector(".c-tag ~ .chips");
@@ -425,7 +434,15 @@
       if (img.complete) measure(); img.addEventListener("load", measure); window.addEventListener("resize", measure);
     });
   }
+  function frameLabel() {
+    var d = document.querySelector(".hero .frame-label .dim");
+    if (!d) return;
+    var w = window.innerWidth, t = w < 760 ? "· Mobile " + w + " × " + window.innerHeight : "· Desktop 1440 × 900";
+    if (d.textContent !== t) d.textContent = t;
+  }
+  window.addEventListener("resize", frameLabel);
   function initSocio() {
+    frameLabel();
     for (var k in CASES) {
       if (location.pathname.indexOf("/cases/" + k) !== -1) buildGallery(CASES[k]);
       var l4 = document.querySelector("#case-" + k + " .layer.l4");
