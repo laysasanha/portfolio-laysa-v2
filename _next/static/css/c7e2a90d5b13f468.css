@@ -2,7 +2,7 @@
 @media (max-width:1160px){.wrap.section{padding-left:20px;padding-right:20px}}#telas .shots{display:none}
 
 /* ---- visual editorial 2026 ---- */
-body{background-color:#f3f2ee;background-image:none}
+body{background-color:#f3f2ee;background-image:linear-gradient(rgba(14,14,14,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(14,14,14,.045) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
 .grain{display:none}
 .blobs i:nth-child(2),.blobs i:nth-child(3){display:none}
 .blobs i:first-child{left:-200px;top:-160px;width:640px;height:560px;opacity:.75}
