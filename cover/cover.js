@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=33";
+  var VER = "?v=34";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -314,6 +314,26 @@
     a.addEventListener("mouseenter", function () { clearInterval(timer); });
     a.addEventListener("mouseleave", play);
     go(0); play();
+    // titulos em duas cores: pontuacao vai junto da palavra preta
+    document.querySelectorAll(".sec-title .shine, .contact h2 .shine").forEach(function (sp) {
+      var n = sp.nextSibling;
+      if (n && n.nodeType === 3 && /^[.?!]$/.test(n.nodeValue.trim())) { sp.textContent += n.nodeValue.trim(); n.nodeValue = ""; }
+    });
+    var tt = document.querySelector("#trabalhos .sec-title");
+    if (tt && !tt.querySelector(".shine")) tt.innerHTML = 'Trabalhos <span class="shine">selecionados</span>';
+    // cases em cards com foto
+    var first = document.querySelector("#case-checkout");
+    var list = first && first.parentNode;
+    if (list && !list.classList.contains("cv2-cases")) {
+      list.classList.add("cv2-cases");
+      list.querySelectorAll(".case-row").forEach(function (art) {
+        var k = art.id.replace("case-", ""), c = CASES[k]; if (!c) return;
+        var btn = art.querySelector("a.btn");
+        var sh = el("a", "cv2-shot", '<img alt="" loading="lazy" src="' + BASE + c.home + IMGV + '">');
+        sh.href = btn ? btn.getAttribute("href") : "#"; sh.tabIndex = -1; sh.setAttribute("aria-hidden", "true");
+        art.insertBefore(sh, art.firstChild);
+      });
+    }
   }
 
   // keyboard shortcuts for tools
@@ -423,7 +443,7 @@
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=33";
+  var IMGV = "?v=34";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
