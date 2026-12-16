@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=34";
+  var VER = "?v=35";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -297,23 +297,6 @@
     if (!heroIn || hero.dataset.cv) return;
     hero.dataset.cv = "1";
     var root = BASE.replace(/cover\/$/, "");
-    var a = el("a", "cv2-card");
-    a.innerHTML = '<div class="im">' + CV2.map(function (c, i) { return '<img alt="" ' + (i ? 'loading="lazy" ' : "") + 'src="' + BASE + c.img + IMGV + '"' + (i ? "" : ' class="on"') + ">"; }).join("") +
-      '</div><div class="cap"><span></span><span></span></div><div class="dots" aria-hidden="true">' + CV2.map(function () { return "<i></i>"; }).join("") + "</div>";
-    heroIn.appendChild(a);
-    var imgs = a.querySelectorAll("img"), dots = a.querySelectorAll(".dots i"), cap = a.querySelectorAll(".cap span"), cur = 0, timer;
-    function go(i) {
-      cur = (i + CV2.length) % CV2.length; var c = CV2[cur];
-      imgs.forEach(function (im, j) { im.classList.toggle("on", j === cur); });
-      dots.forEach(function (d, j) { d.classList.remove("on"); if (j === cur) { void d.offsetWidth; d.classList.add("on"); } });
-      cap[0].textContent = c.t; cap[1].textContent = c.y;
-      a.href = root + "cases/" + c.k + "/";
-      a.setAttribute("aria-label", "Ver case: " + c.t);
-    }
-    function play() { clearInterval(timer); if (!reduce) timer = setInterval(function () { go(cur + 1); }, 4500); }
-    a.addEventListener("mouseenter", function () { clearInterval(timer); });
-    a.addEventListener("mouseleave", play);
-    go(0); play();
     // titulos em duas cores: pontuacao vai junto da palavra preta
     document.querySelectorAll(".sec-title .shine, .contact h2 .shine").forEach(function (sp) {
       var n = sp.nextSibling;
@@ -443,7 +426,7 @@
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=34";
+  var IMGV = "?v=35";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;

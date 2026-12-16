@@ -13,7 +13,7 @@ body{background-color:#f3f2ee;background-image:none}
 body:has(.hero .maze) .topbar .ruler{display:none}
 /* capa */
 .hero{padding:0 0 40px}
-.hero .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"tags tags" "name name" "sub card" "cta card" "game game";grid-template-rows:auto auto auto 1fr auto;justify-items:stretch;align-items:start;text-align:left;column-gap:56px;padding-top:40px;max-width:1240px}
+.hero .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"tags tags" "name name" "sub ." "cta ." "game game";grid-template-rows:auto auto auto 1fr auto;justify-items:stretch;align-items:start;text-align:left;column-gap:56px;padding-top:40px;max-width:1240px}
 .hero-in>.frame-label,.hero .sparkle,.hero .comment,.hero .cursor,.hero .hand-arrow,.hero .sel-box .h,.hero .sel-box .size{display:none!important}
 .hero .hero-tags{grid-area:tags;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin:0}
 .hero .hero-tags .mono{font-size:11px;letter-spacing:.04em;color:var(--ink-2)}
@@ -24,13 +24,13 @@ body:has(.hero .maze) .topbar .ruler{display:none}
 .hero .sel-box:before{display:none}
 .hero h1{font-size:clamp(56px,12.4vw,180px);font-weight:700;letter-spacing:-.06em;line-height:.9;padding:0 0 .06em;margin:0 0 0 -.04em;white-space:nowrap;color:var(--ink)}
 .hero h1 br{display:none}
-.hero .hero-sub{grid-area:sub;max-width:26ch;margin:clamp(70px,9vw,130px) 0 0;font-size:clamp(20px,1.9vw,26px);line-height:1.22;letter-spacing:-.02em;color:var(--ink)}
+.hero .hero-sub{grid-area:sub;max-width:26ch;margin:clamp(32px,4vw,56px) 0 0;font-size:clamp(20px,1.9vw,26px);line-height:1.22;letter-spacing:-.02em;color:var(--ink)}
 .hero .hero-cta{grid-area:cta;margin:20px 0 0}
 .hero .hero-cta .btn,.ul-link{background:none;color:var(--ink);box-shadow:none;padding:0 0 2px;border-radius:0;border-bottom:1.5px solid var(--ink);font-size:14px;font-weight:500;gap:8px;text-decoration:none}
 .hero .hero-cta .btn:before,.hero .hero-cta .btn:after{display:none}
 .hero .hero-cta .btn:hover,.ul-link:hover{color:var(--sel);border-color:var(--sel);background:none;transform:none}
 .hero .maze{grid-area:game;justify-self:center;margin-top:110px}
-.cv2-card{grid-area:card;justify-self:end;width:min(100%,360px);margin-top:clamp(36px,5vw,72px);text-decoration:none;color:var(--ink);display:block}
+.cv2-card{display:none!important;grid-area:card;justify-self:end;width:min(100%,360px);margin-top:clamp(36px,5vw,72px);text-decoration:none;color:var(--ink);display:block}
 .cv2-card .im{position:relative;aspect-ratio:10/7;border-radius:4px;overflow:hidden;background:#1a1a1a}
 .cv2-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,transform 1.2s ease;transform:scale(1.03)}
 .cv2-card img.on{opacity:1;transform:none}
