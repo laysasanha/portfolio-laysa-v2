@@ -34,19 +34,19 @@
   var DOOR = { x: 10, y: 4 }, EXIT = { x: 10, y: 3 }, HOME = { x: 10, y: 5 };
   var DIRS = [[0, -1], [-1, 0], [0, 1], [1, 0]]; // up, left, down, right (tie-break order)
   var BUGS = [
-    { name: "crash", color: "#ff4f6d", corner: [19, 0], delay: 0 },
-    { name: "layout", color: "#ff8ad8", corner: [1, 0], delay: 2.5 },
+    { name: "crash", color: "#4f6f12", corner: [19, 0], delay: 0 },
+    { name: "layout", color: "#c9e46a", corner: [1, 0], delay: 2.5 },
     { name: "typo", color: "#3fd0ff", corner: [19, 12], delay: 6 },
     { name: "lag", color: "#ffb020", corner: [1, 12], delay: 10 }
   ];
   var BASE = ((document.currentScript && document.currentScript.src) || "/portfolio-laysa-v2/cover/game.js").replace(/game\.js.*$/, "");
   var DOGS = [
-    { id: "teddy", name: "Teddy", ring: "#ffffff", tag: "#db2f74", jaw: [39, 61, 78.5, 87] },
+    { id: "teddy", name: "Teddy", ring: "#ffffff", tag: "#4f6f12", jaw: [39, 61, 78.5, 87] },
     { id: "bernardo", name: "Bernardo", ring: "#ffd36b", tag: "#ff6a3d", jaw: [37, 63, 68.5, 80] },
     { id: "frederyco", name: "Frederyco", ring: "#e58a3c", tag: "#18a058", jaw: [35, 65, 67.5, 83] }
   ];
   DOGS.forEach(function (d) { d.img = new Image(); d.img.src = BASE + "dogs/" + d.id + ".svg?v=11"; });
-  var LIME = "#c6f26b", SEL = "#db2f74", SEL2 = "#f07aa8";
+  var LIME = "#c6f26b", SEL = "#4f6f12", SEL2 = "#c9e46a";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -323,7 +323,7 @@
       }
       ctx.stroke(); ctx.restore();
       // door
-      ctx.fillStyle = "#ff8ad8"; ctx.fillRect(C(DOOR.x) - tile * 0.45, R(DOOR.y) - 1.5, tile * 0.9, 3);
+      ctx.fillStyle = "#c9e46a"; ctx.fillRect(C(DOOR.x) - tile * 0.45, R(DOOR.y) - 1.5, tile * 0.9, 3);
     }
     // biscuit sprites (cached per tile size)
     var bisc = {};
@@ -402,7 +402,7 @@
       if (drop > 0.3) {
         // mouth inside
         ctx.fillStyle = "#3b1216"; ctx.beginPath(); ctx.ellipse(50, jy + drop * 0.5, jw * 0.44, drop * 0.5 + 2, 0, 0, 6.29); ctx.fill();
-        ctx.fillStyle = "#ff7a99"; ctx.beginPath(); ctx.ellipse(50, jy + drop * 0.75, jw * 0.26, Math.max(1, drop * 0.28), 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#a8c94a"; ctx.beginPath(); ctx.ellipse(50, jy + drop * 0.75, jw * 0.26, Math.max(1, drop * 0.28), 0, 0, 6.29); ctx.fill();
         ctx.fillStyle = "#fff"; [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.moveTo(50 + s * jw * 0.3, jy); ctx.lineTo(50 + s * jw * 0.22, jy + 3); ctx.lineTo(50 + s * jw * 0.14, jy); ctx.fill(); });
         // lower jaw, dropped
         ctx.save(); jawPath(drop); ctx.clip(); ctx.drawImage(d.img, 0, drop, 100, 100); ctx.restore();
