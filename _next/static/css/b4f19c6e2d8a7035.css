@@ -43,7 +43,7 @@ body:has(.hero .maze) .topbar .ruler{display:none}
 @keyframes cv2bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.cv2-card .dots i.on:after{animation:none}}
 /* titulos em duas cores */
-.sec-title,.contact h2{color:#bcbcbc;font-weight:700;letter-spacing:-.05em;line-height:.95;max-width:none}
+.sec-title,.contact h2{color:#4f6f12;font-weight:700;letter-spacing:-.05em;line-height:.95;max-width:none}
 .sec-title{font-size:clamp(44px,6vw,80px)}
 .sec-title .shine,.contact h2 .shine{display:block;color:var(--ink);-webkit-text-fill-color:var(--ink);background:none;animation:none}
 .sec-title .shine:after,.contact h2 .shine:after{display:none}
