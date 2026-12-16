@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=32";
+  var VER = "?v=33";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -284,6 +284,38 @@
     setTimeout(function () { layout(); hero.classList.add("cv-ready"); }, 120);
   }
 
+
+  /* ---------- capa editorial: card de cases ---------- */
+  var CV2 = [
+    { k: "socio-torcedor", t: "App de sócio-torcedor", y: "12 mil+ torcedores", img: "covers/socio.webp" },
+    { k: "checkout", t: "Redesign do PicPay", y: "Conceito", img: "covers/picpay.webp" },
+    { k: "design-system", t: "Design System", y: "6+ produtos", img: "covers/ds.webp" },
+    { k: "sistema-de-contas", t: "Sistema de Contas", y: "3 países", img: "covers/contas.webp" }
+  ];
+  function initCover2() {
+    var hero = document.querySelector(".hero"), heroIn = hero && hero.querySelector(".hero-in");
+    if (!heroIn || hero.dataset.cv) return;
+    hero.dataset.cv = "1";
+    var root = BASE.replace(/cover\/$/, "");
+    var a = el("a", "cv2-card");
+    a.innerHTML = '<div class="im">' + CV2.map(function (c, i) { return '<img alt="" ' + (i ? 'loading="lazy" ' : "") + 'src="' + BASE + c.img + IMGV + '"' + (i ? "" : ' class="on"') + ">"; }).join("") +
+      '</div><div class="cap"><span></span><span></span></div><div class="dots" aria-hidden="true">' + CV2.map(function () { return "<i></i>"; }).join("") + "</div>";
+    heroIn.appendChild(a);
+    var imgs = a.querySelectorAll("img"), dots = a.querySelectorAll(".dots i"), cap = a.querySelectorAll(".cap span"), cur = 0, timer;
+    function go(i) {
+      cur = (i + CV2.length) % CV2.length; var c = CV2[cur];
+      imgs.forEach(function (im, j) { im.classList.toggle("on", j === cur); });
+      dots.forEach(function (d, j) { d.classList.remove("on"); if (j === cur) { void d.offsetWidth; d.classList.add("on"); } });
+      cap[0].textContent = c.t; cap[1].textContent = c.y;
+      a.href = root + "cases/" + c.k + "/";
+      a.setAttribute("aria-label", "Ver case: " + c.t);
+    }
+    function play() { clearInterval(timer); if (!reduce) timer = setInterval(function () { go(cur + 1); }, 4500); }
+    a.addEventListener("mouseenter", function () { clearInterval(timer); });
+    a.addEventListener("mouseleave", play);
+    go(0); play();
+  }
+
   // keyboard shortcuts for tools
   window.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || !document.querySelector(".cv-tools")) return;
@@ -391,7 +423,7 @@
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=32";
+  var IMGV = "?v=33";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -469,13 +501,13 @@
   }
   whenReady(function () {
     initCursor();
-    initCover();
+    initCover2();
     loadGame();
     initSocio();
     // client-side navigation re-renders the hero: re-init when needed
     new MutationObserver(function () {
       var h = document.querySelector(".hero");
-      if (h && !h.dataset.cv) initCover();
+      if (h && !h.dataset.cv) initCover2();
       var m = document.querySelector(".hero .maze");
       if (m && !m.dataset.ph) loadGame();
       var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4, #case-sistema-de-contas .layer.l4, #case-checkout .layer.l4, #case-design-system .layer.l4");
