@@ -76,3 +76,19 @@ body.home2{background:#fff;background-image:none;color:#0b1220;font-family:"Inte
 }
 .home2 .facts{grid-template-columns:1fr;border:0;padding:0;margin-top:30px}
 .home2 .hero.play .maze{margin:0 auto 0 0}
+/* hover: ferramentas saltando do "desenha" */
+.hand{position:relative;cursor:default;outline:none}
+.pops{position:absolute;left:50%;bottom:100%;display:flex;gap:4px;transform:translateX(-50%);pointer-events:none;padding-bottom:4px}
+.pops i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(11,18,32,.45);opacity:0;transform:translateY(10px) scale(.6) rotate(0);transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.pops i svg{width:17px;height:17px}
+.pops .p1{background:#0b1220}.pops .p2{background:#fff}.pops .p3{background:#eaf2ff}
+.hand:hover .pops i,.hand:focus .pops i{opacity:1}
+.hand:hover .p1,.hand:focus .p1{transform:translateY(0) scale(1) rotate(-12deg);transition-delay:0s}
+.hand:hover .p2,.hand:focus .p2{transform:translateY(-6px) scale(1) rotate(4deg);transition-delay:.06s}
+.hand:hover .p3,.hand:focus .p3{transform:translateY(0) scale(1) rotate(12deg);transition-delay:.12s}
+/* hover: letras do "constrói" se montando */
+.build{outline:none;cursor:default}
+.build span span{display:inline-block;transition:transform .35s cubic-bezier(.34,1.56,.64,1),color .2s;transition-delay:calc(var(--i)*35ms)}
+.build:hover span span,.build:focus span span{transform:translateY(-5px);color:#4f6f12}
+.build:hover span span:nth-child(2n),.build:focus span span:nth-child(2n){transform:translateY(3px) rotate(-6deg)}
+@media (prefers-reduced-motion:reduce){.pops i,.build span span{transition:none}}
