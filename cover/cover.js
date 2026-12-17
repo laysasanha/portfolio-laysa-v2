@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=35";
+  var VER = "?v=36";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -10,6 +10,7 @@
 
   // Wait for React to hydrate before touching the DOM it owns.
   function hydrated() {
+    if (!self.__next_f) return true;
     var h = document.querySelector("main") || document.body;
     for (var k in h) if (k.indexOf("__reactFiber") === 0) return true;
     return false;
@@ -426,7 +427,7 @@
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=35";
+  var IMGV = "?v=36";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -470,6 +471,7 @@
     });
   }
   function frameLabel() {
+    if (document.body.classList.contains("home2")) return;
     var d = document.querySelector(".hero .frame-label .dim");
     if (!d) return;
     var w = window.innerWidth, t = w < 760 ? "· Mobile " + w + " × " + window.innerHeight : "· Desktop 1440 × 900";
