@@ -97,3 +97,7 @@ body.home2{background:#fff;background-image:none;color:#0b1220;font-family:"Inte
 .pops i{width:30px;height:30px;padding:0;border-radius:8px;display:grid;place-items:center}
 .pops i svg{width:18px;height:18px}
 .pops .p1{background:#0b1220}.pops .p2{background:#fff;border:1px solid #e3e6ea}.pops .p3{background:#1f6fd1}
+.pops .p1{background:#fff;border:1px solid #e3e6ea}
+.pops i img{width:14px;height:auto;display:block}
+.pops .p3{background:#fff;border:1px solid #e3e6ea}
+.pops .p3 img{width:17px}
