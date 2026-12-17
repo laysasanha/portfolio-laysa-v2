@@ -102,3 +102,19 @@ body.home2{background:#fff;background-image:none;color:#0b1220;font-family:"Inte
 .pops .p3{background:#fff;border:1px solid #e3e6ea}
 .pops .p3 img{width:17px}
 .pops .p2 img{width:16px}
+
+.pill.dark{position:relative;isolation:isolate;border:0!important;background:#0b1220!important;color:#fff!important}
+.pill.dark:before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a,0deg),#c9e46a,#4f6f12,#ff8a3d,#ff5fa2,#8b7bff,#2fb6ff,#c9e46a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.pill.dark:after{content:"";position:absolute;inset:-4px;z-index:-2;border-radius:inherit;background:conic-gradient(from var(--a,0deg),#c9e46a,#4f6f12,#ff8a3d,#ff5fa2,#8b7bff,#2fb6ff,#c9e46a);filter:blur(12px);opacity:.35;transition:opacity .3s}
+.pill.dark:hover:after,.pill.dark:focus-visible:after{opacity:.85}
+.pill.dark:hover{transform:translateY(-1px)}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes rbspin{to{--a:360deg}}
+@media (prefers-reduced-motion:no-preference){.pill.dark:before,.pill.dark:after{animation:rbspin 4s linear infinite}}
+
+.pill.dark{position:relative;isolation:auto;z-index:auto;border:2px solid transparent!important;background:linear-gradient(#0b1220,#0b1220) padding-box,conic-gradient(from var(--a,0deg),#c9e46a,#4f6f12,#ff8a3d,#ff5fa2,#8b7bff,#2fb6ff,#c9e46a) border-box!important;color:#fff!important}
+.pill.dark:before{display:none!important}
+.pill.dark:after{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:inherit;background:conic-gradient(from var(--a,0deg),#c9e46a,#4f6f12,#ff8a3d,#ff5fa2,#8b7bff,#2fb6ff,#c9e46a);filter:blur(12px);opacity:.3;transition:opacity .3s;display:block!important}
+.pill.dark:hover:after,.pill.dark:focus-visible:after{opacity:.8}
+@media (prefers-reduced-motion:no-preference){.pill.dark,.pill.dark:after{animation:rbspin 4s linear infinite}}
+.pill.dark:hover{transform:none}
