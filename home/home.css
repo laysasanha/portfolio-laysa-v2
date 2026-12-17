@@ -94,3 +94,6 @@ body.home2{background:#fff;background-image:none;color:#0b1220;font-family:"Inte
 @media (prefers-reduced-motion:reduce){.pops i,.build span span{transition:none}}
 .pops i{width:auto;height:auto;padding:4px 9px;border-radius:999px;font:600 11px/1.2 "Inter",sans-serif;font-style:normal;letter-spacing:0;white-space:nowrap}
 .pops .p1{background:#0b1220;color:#fff}.pops .p2{background:#fff;color:#0b1220;border:1px solid #e3e6ea}.pops .p3{background:#e8f1ff;color:#1f5fbf}
+.pops i{width:30px;height:30px;padding:0;border-radius:8px;display:grid;place-items:center}
+.pops i svg{width:18px;height:18px}
+.pops .p1{background:#0b1220}.pops .p2{background:#fff;border:1px solid #e3e6ea}.pops .p3{background:#1f6fd1}
