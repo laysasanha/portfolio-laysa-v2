@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BASE = (document.currentScript && document.currentScript.src.replace(/cover\.js.*$/, "")) || "/portfolio-laysa-v2/cover/";
-  var VER = "?v=36";
+  var VER = "?v=37";
   var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var tool = "move";
@@ -427,7 +427,7 @@
     "socio-torcedor": { groups: ST_GROUPS, base: "socio/", h2: "Do app antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivos no Figma: redesign com variáveis, componentes e 4 temas.", home: "covers/socio.webp" },
     "sistema-de-contas": { groups: CT_GROUPS, base: "contas/", h2: "Do sistema antigo ao redesign 2026", note: "Passe o mouse ou toque nas telas longas para rolar. Arquivo no Figma com variáveis, componentes e 4 temas de marca.", home: "covers/contas.webp" }
   };
-  var IMGV = "?v=36";
+  var IMGV = "?v=37";
   function buildGallery(cfg) {
     var shots = document.querySelector("#telas .shots");
     if (!shots || shots.dataset.st) return;
@@ -498,6 +498,27 @@
     }
   }
 
+
+  /* ---------- cases: menu lateral igual ao da home ---------- */
+  function caseShell() {
+    if (!document.querySelector(".c-hero") || document.querySelector(".side")) return;
+    var root = BASE.replace(/cover\/$/, "");
+    if (!document.getElementById("cv-fonts")) { var f = el("link"); f.id = "cv-fonts"; f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap"; document.head.appendChild(f); }
+    var secs = [].slice.call(document.querySelectorAll(".layers-panel a"));
+    var side = el("aside", "side");
+    side.innerHTML = '<a class="sig" href="' + root + '" aria-label="Laysa Santiago, início">Laysa<br>Santiago</a>' +
+      '<nav class="menu" aria-label="Nesta página"><a class="home-l" href="' + root + '#trabalhos">← Todos os trabalhos</a>' +
+      secs.map(function (a) { return '<a href="' + a.getAttribute("href") + '">' + a.textContent + "</a>"; }).join("") + "</nav>" +
+      '<div class="links"><a href="https://www.linkedin.com/in/laysa-santiago-alfredo" target="_blank" rel="noopener"><i>↗</i>LinkedIn</a><a href="' + root + 'cv/CV_Laysa_Santiago.pdf" target="_blank" rel="noopener"><i>↓</i>Currículo</a><a href="mailto:laysatb@gmail.com"><i>↗</i>E-mail</a><a href="https://github.com/laysasanha" target="_blank" rel="noopener"><i>↗</i>GitHub</a></div>';
+    document.body.insertBefore(side, document.body.firstChild);
+    var links = [].slice.call(side.querySelectorAll(".menu a:not(.home-l)"));
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); }); });
+    }, { rootMargin: "-35% 0px -60% 0px" });
+    links.forEach(function (a) { var t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
+  }
+
   function loadGame() {
     if (!document.querySelector(".hero .maze")) return;
     if (window.PixelHunt) return window.PixelHunt.init();
@@ -507,12 +528,14 @@
   whenReady(function () {
     initCursor();
     initCover2();
+    caseShell();
     loadGame();
     initSocio();
     // client-side navigation re-renders the hero: re-init when needed
     new MutationObserver(function () {
       var h = document.querySelector(".hero");
       if (h && !h.dataset.cv) initCover2();
+      caseShell();
       var m = document.querySelector(".hero .maze");
       if (m && !m.dataset.ph) loadGame();
       var sh = document.querySelector("#telas .shots, #case-socio-torcedor .layer.l4, #case-sistema-de-contas .layer.l4, #case-checkout .layer.l4, #case-design-system .layer.l4");
